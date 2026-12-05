@@ -1,0 +1,147 @@
+/* Perfil e configurações (dados pessoais, respostas do primeiro acesso, objetivo e conta), do artboard "Perfil"
+   do protótipo da Gigi, restrito a .fy-perfil. O topo fica em shell.css. */
+.fy-perfil{margin:0;background:var(--papel,#F4F4F4);color:var(--ink,#131313);font-family:var(--font-funnel-sans),system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.fy-perfil *{box-sizing:border-box;min-width:0}
+.fy-perfil button, .fy-perfil input, .fy-perfil select, .fy-perfil textarea{font:inherit;color:inherit}
+.fy-perfil h1, .fy-perfil h2, .fy-perfil h3{font-family:var(--font-funnel-display),sans-serif;margin:0;letter-spacing:-.02em;text-wrap:balance;hyphens:manual}
+.fy-perfil p{margin:0}
+.fy-perfil .acc{font-family:var(--font-fraunces),Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.03em}
+.fy-perfil .ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fy-perfil .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fy-perfil .fileh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fy-perfil :focus-visible{outline:3px solid #0A72B9;outline-offset:3px}
+.fy-perfil .pill{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:600;background:var(--sup,#fff);color:var(--ink,#131313);box-shadow:0 0 0 1.5px rgba(var(--linha-rgb,19,19,19),.16) inset;transition:transform .2s,box-shadow .2s,background .2s;text-decoration:none;white-space:nowrap}
+.fy-perfil .pill:hover{transform:translateY(-1px)}
+.fy-perfil .pill.ink{background:#131313;color:#50ACEF;box-shadow:none}
+.fy-perfil .pill.lima{background:#0A72B9;color:#FFFFFF;box-shadow:none}
+.fy-perfil .pill.sm{min-height:36px;padding:0 13px;font-size:13px}
+.fy-perfil .pill.perigo{color:#B42318;box-shadow:0 0 0 1.5px rgba(180,35,24,.3) inset}
+html[data-tema="escuro"] .fy-perfil .perigo{color:#FF8A7A;box-shadow:0 0 0 1.5px rgba(255,138,128,.35) inset}
+.fy-perfil .pill[disabled], .fy-perfil .pill[aria-disabled="true"]{opacity:.45;cursor:not-allowed;transform:none}
+.fy-perfil .lnk{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.fy-perfil .seg{display:inline-flex;padding:3px;border-radius:999px;background:rgba(var(--linha-rgb,19,19,19),.07)}
+.fy-perfil .seg button{all:unset;cursor:pointer;padding:8px 13px;border-radius:999px;font-size:13px;font-weight:600}
+.fy-perfil .seg button[aria-pressed="true"]{background:var(--sup,#fff);box-shadow:0 2px 6px -2px rgba(19,19,19,.3)}
+.fy-perfil .mono{font-family:var(--font-plex-mono),ui-monospace,monospace}
+.fy-perfil .pp{max-width:1100px;margin:0 auto;padding:8px clamp(14px,3vw,40px) 120px;display:grid;grid-template-columns:220px 1fr;gap:clamp(20px,4vw,56px);align-items:start}
+.fy-perfil .indice{position:sticky;top:20px;display:grid;gap:4px}
+.fy-perfil .indice h1{font-size:30px;line-height:1.05;margin-bottom:14px}
+.fy-perfil .indice a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;text-decoration:none;color:inherit;font-weight:600;font-size:15px}
+.fy-perfil .indice a:hover{background:rgba(var(--linha-rgb,19,19,19),.06)}
+.fy-perfil .indice a i{width:8px;height:8px;border-radius:50%;background:rgba(var(--linha-rgb,19,19,19),.2)}
+.fy-perfil .indice a.falta i{background:#0A72B9;box-shadow:0 0 0 3px rgba(10,114,185,.35)}
+.fy-perfil .col{display:grid;gap:clamp(28px,4vw,44px)}
+.fy-perfil .sec-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.fy-perfil .sec-t h2{font-size:clamp(24px,2.6vw,30px)}
+.fy-perfil .sec-t span{font-size:13px;opacity:.72}
+.fy-perfil .lembra{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;border-radius:18px;background:#0A72B9;color:#FFFFFF;font-weight:600}
+.fy-perfil .lembra span{flex:1;min-width:200px}
+.fy-perfil .mesa{padding:clamp(16px,3vw,34px);border-radius:28px;background:#D5DCE3}
+html[data-tema="escuro"] .fy-perfil .mesa{background:#111821}
+html[data-tema="escuro"] .fy-perfil .ficha, html[data-tema="escuro"] .fy-perfil .obj{background:#1A232F;color:#C5CDD8;box-shadow:inset 0 0 0 1px #263344,0 30px 50px -36px rgba(0,0,0,.8)}
+html[data-tema="escuro"] .fy-perfil .cxs, html[data-tema="escuro"] .fy-perfil .obj{border-color:rgba(242,245,248,.28)}
+html[data-tema="escuro"] .fy-perfil .cx{border-color:rgba(242,245,248,.28)!important}
+html[data-tema="escuro"] .fy-perfil .obj .cx+.cx{border-color:rgba(242,245,248,.28)}
+html[data-tema="escuro"] .fy-perfil .cx input, html[data-tema="escuro"] .fy-perfil .cx .ro, html[data-tema="escuro"] .fy-perfil .ficha .cab b{color:#F2F5F8;color-scheme:dark}
+html[data-tema="escuro"] .fy-perfil .cb{color:#C5CDD8}
+html[data-tema="escuro"] .fy-perfil .cx label, html[data-tema="escuro"] .fy-perfil .cx .lb{color:#A9B4C0}
+html[data-tema="escuro"] .fy-perfil .cx small{color:#A9B4C0}
+html[data-tema="escuro"] .fy-perfil .cb:hover, html[data-tema="escuro"] .fy-perfil .cb[aria-pressed="true"]{color:#F2F5F8}
+html[data-tema="escuro"] .fy-perfil .cb[aria-pressed="true"]::before{border-color:#50ACEF}
+html[data-tema="escuro"] .fy-perfil .cx .tag{background:#50ACEF;color:#080C11}
+html[data-tema="escuro"] .fy-perfil .cx.falta{background:repeating-linear-gradient(135deg,rgba(80,172,239,.22) 0 10px,rgba(80,172,239,.08) 10px 20px)}
+.fy-perfil .ficha{position:relative;background:#FAFAFA;color:#1E2227;padding:clamp(22px,3.4vw,40px);border-radius:4px;box-shadow:0 30px 50px -36px rgba(19,19,19,.6),0 1px 0 rgba(0,0,0,.04);display:grid;grid-template-columns:1fr 230px;gap:clamp(18px,3vw,34px)}
+.fy-perfil .ficha .cab{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.fy-perfil .ficha .cab b{font:800 28px/1 var(--font-bricolage),sans-serif;color:#131313;letter-spacing:-.03em}
+.fy-perfil .ficha .cab span{font-size:13px;letter-spacing:.16em}
+.fy-perfil .cxs{display:grid;border:1.4px solid #1E2227;align-self:start}
+.fy-perfil .cx{position:relative;display:grid;gap:4px;padding:10px 14px 12px;border-top:1.4px solid #1E2227;transition:background .25s}
+.fy-perfil .cx:first-child{border-top:0}
+.fy-perfil .cx label, .fy-perfil .cx .lb{font:500 11px/1 var(--font-plex-mono),monospace;letter-spacing:.12em;text-transform:uppercase;color:#4D5258}
+.fy-perfil .cx input{all:unset;box-sizing:border-box;width:100%;min-height:34px;font:500 clamp(18px,2vw,22px)/1.2 var(--font-bricolage),sans-serif;color:#131313}
+.fy-perfil .cx input::placeholder{color:#5C6168;font-weight:400}
+.fy-perfil .cx:focus-within{background:#F4F6F8}
+.fy-perfil .cx.falta{background:repeating-linear-gradient(135deg,rgba(10,114,185,.38) 0 10px,rgba(10,114,185,.16) 10px 20px)}
+.fy-perfil .cx .tag{position:absolute;right:10px;top:8px;font:600 10px/1 var(--font-plex-mono),monospace;letter-spacing:.08em;padding:4px 7px;border-radius:999px;background:#131313;color:#50ACEF}
+.fy-perfil .cx .ro{font:500 clamp(16px,1.8vw,20px)/1.2 var(--font-bricolage),sans-serif;color:#131313;min-height:34px;display:flex;align-items:center;overflow-wrap:anywhere}
+.fy-perfil .cx .err{font-size:12px;color:#B42318;font-weight:600}
+.fy-perfil .cx small{font-size:12px;color:#5C6168}
+.fy-perfil .pola{position:relative;justify-self:center;width:210px;padding:12px 12px 46px;background:#fff;box-shadow:0 18px 30px -18px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.05);transform:rotate(2deg);transition:transform .35s cubic-bezier(.2,.8,.2,1.3)}
+.fy-perfil .pola:hover{transform:rotate(0)}
+.fy-perfil .pola .ph{aspect-ratio:1;background:#DADDE1;display:grid;place-items:center;overflow:hidden;font:800 64px var(--font-bricolage),sans-serif;color:#131313}
+.fy-perfil .pola .ph img{width:100%;height:100%;object-fit:cover}
+.fy-perfil .pola .clip{position:absolute;right:22px;top:-18px;width:22px;height:70px;border:3px solid #8B939B;border-radius:12px;border-bottom-color:transparent;transform:rotate(8deg)}
+.fy-perfil .pola .clip::after{content:"";position:absolute;left:3px;right:3px;top:8px;bottom:-14px;border:3px solid #8B939B;border-top:0;border-radius:0 0 9px 9px}
+.fy-perfil .pola .leg{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:700 22px var(--font-caveat),cursive;color:#131313}
+.fy-perfil .fotoac{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+.fy-perfil .fileh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fy-perfil .cxs.larga{grid-column:1/-1}
+.fy-perfil .circ{display:flex;flex-wrap:wrap;gap:8px 6px;padding:6px 0 2px}
+.fy-perfil .cb{all:unset;box-sizing:border-box;cursor:pointer;position:relative;padding:8px 14px;font:500 12px/1.2 var(--font-plex-mono),monospace;letter-spacing:.1em;text-transform:uppercase;color:#1E2227;border-radius:999px;transition:color .2s}
+.fy-perfil .cb:hover{color:#131313}
+.fy-perfil .cb[aria-pressed="true"]{color:#131313;font-weight:600}
+.fy-perfil .cb[aria-pressed="true"]::before{content:"";position:absolute;inset:-3px -6px;border:2px solid #131313;border-radius:46% 54% 42% 58%/58% 44% 56% 42%;transform:rotate(-2deg);animation:perfil-circ .4s cubic-bezier(.3,.7,.3,1.2) both}
+.fy-perfil .cb.multi[aria-pressed="true"]::before{border-color:#14774F;border-radius:999px;transform:none}
+.fy-perfil .cb.multi[aria-pressed="true"]{background:#0A72B9}
+@keyframes perfil-circ{from{opacity:0;transform:rotate(-12deg) scale(.7)}}
+.fy-perfil .obj .cx{min-width:0;overflow:hidden}
+.fy-perfil .obj{display:grid;grid-template-columns:1fr 200px;gap:0;border:1.4px solid #1E2227;background:#FAFAFA;color:#1E2227;border-radius:4px}
+.fy-perfil .obj .cx{border-top:0}
+.fy-perfil .obj .cx+.cx{border-left:1.4px solid #1E2227}
+.fy-perfil .obj-ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.fy-perfil .obj-ac .d{font-size:13px;opacity:.7}
+.fy-perfil .cfg{display:grid;gap:14px}
+.fy-perfil .cfg-g{border-radius:22px;background:var(--sup,#fff);box-shadow:0 0 0 1.5px rgba(var(--linha-rgb,19,19,19),.08) inset;overflow:hidden}
+.fy-perfil .cfg-g h3{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.72;padding:16px 20px 6px}
+.fy-perfil .lin{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:14px 20px;border-top:1px solid rgba(var(--linha-rgb,19,19,19),.08)}
+.fy-perfil .lin b{display:block;font-size:15px}
+.fy-perfil .lin p{font-size:13px;opacity:.72;margin-top:3px;line-height:1.45;max-width:58ch}
+.fy-perfil .chipst{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:#FBEFD0;color:#8A5A00;white-space:nowrap}
+.fy-perfil .lin.perigo b{color:#B42318}
+html[data-tema="escuro"] .fy-perfil .perigo b{color:#FF8A7A}
+.fy-perfil .barra{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 20px;border-radius:999px;background:#131313;color:#fff;box-shadow:0 20px 40px -18px rgba(0,0,0,.5);animation:perfil-sobe .35s cubic-bezier(.2,.8,.2,1.15) both;max-width:calc(100vw - 24px);flex-wrap:wrap}
+.fy-perfil .barra span{font-weight:600}
+.fy-perfil .barra .pill{min-height:40px}
+.fy-perfil .barra .pill.cl{background:transparent;color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.4) inset}
+@keyframes perfil-sobe{from{opacity:0;transform:translate(-50%,20px)}}
+.fy-perfil .ov{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px}
+.fy-perfil .ov .bd{position:absolute;inset:0;background:rgba(19,19,19,.55);animation:perfil-fade .3s both}
+.fy-perfil .ov .cxm{position:relative;width:min(540px,100%);padding:26px;border-radius:26px;background:var(--papel,#F4F4F4);animation:perfil-abre .35s cubic-bezier(.2,.8,.2,1) both}
+.fy-perfil .ov h2{font-size:26px;margin-bottom:10px}
+.fy-perfil .ov p, .fy-perfil .ov li{line-height:1.5;font-size:15px}
+.fy-perfil .ov ul{padding-left:20px;margin:8px 0 14px}
+.fy-perfil .ov .in{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(var(--linha-rgb,19,19,19),.2);background:var(--sup,#fff);margin:8px 0 16px;font-weight:700;letter-spacing:.06em}
+.fy-perfil .rodape{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+@keyframes perfil-fade{from{opacity:0}}
+@keyframes perfil-abre{from{opacity:0;transform:scale(.92)}}
+.fy-perfil .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:999px;background:#131313;color:#fff;font-weight:600;box-shadow:0 20px 40px -20px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}
+.fy-perfil .toast .lnk{color:#0A72B9}
+@media (max-width:900px){
+  .fy-perfil .pp{grid-template-columns:1fr}
+  .fy-perfil .indice{position:static;display:flex;flex-wrap:wrap}
+  .fy-perfil .indice h1{width:100%}
+  .fy-perfil .ficha{grid-template-columns:1fr}
+  .fy-perfil .fw{order:-1}
+  .fy-perfil .pola{width:180px}
+  .fy-perfil .obj{grid-template-columns:1fr}
+  .fy-perfil .obj .cx+.cx{border-left:0;border-top:1.4px solid #1E2227}
+}
+@media (prefers-reduced-motion:reduce){
+  .fy-perfil .cb::before, .fy-perfil .barra, .fy-perfil .ov .cxm, .fy-perfil .pola{animation:none!important;transition:none!important}
+}
+@media (max-width:600px){
+  .fy-perfil .sec-t{flex-direction:column;align-items:flex-start;gap:4px}
+  .fy-perfil .barra{left:12px;right:12px;transform:none;justify-content:space-between;flex-wrap:wrap}
+  .fy-perfil .cx input{min-height:44px}
+  .fy-perfil .cb{min-height:40px;display:inline-flex;align-items:center}
+}
+.fy-perfil .cx select{all:unset;box-sizing:border-box;width:100%;min-height:34px;font:500 clamp(18px,2vw,22px)/1.2 var(--font-bricolage),sans-serif;color:#131313;cursor:pointer}
+html[data-tema="escuro"] .fy-perfil .cx select{color:#F2F5F8;color-scheme:dark}
+.fy-perfil .cx input:disabled{opacity:.55;cursor:not-allowed}
+.fy-perfil .ov .cxm .in+.in{margin-top:0}
+.fy-perfil .ov .err{font-size:13px;color:#B42318;font-weight:600;margin:-6px 0 12px}
+html[data-tema="escuro"] .fy-perfil .ov .err{color:#FF8A7A}
+.fy-perfil .lin .acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+html[data-tema="escuro"] .fy-perfil .cx:focus-within{background:#222D3B}
+html[data-tema="escuro"] .fy-perfil .cx .err{color:#FF8A7A}
+.fy-perfil section{scroll-margin-top:24px}

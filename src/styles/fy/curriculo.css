@@ -1,0 +1,235 @@
+/* Meu currículo (etapas, prévia ao vivo e Folyo AI), do artboard "Currículo" do protótipo da Gigi,
+   restrito a .fy-curriculo. O topo fica em shell.css. */
+.fy-curriculo{margin:0;background:var(--papel,#F4F4F4);color:var(--ink,#131313);font-family:var(--font-funnel-sans),system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.fy-curriculo *{box-sizing:border-box;min-width:0}
+.fy-curriculo button, .fy-curriculo input, .fy-curriculo select, .fy-curriculo textarea{font:inherit;color:inherit}
+.fy-curriculo h1, .fy-curriculo h2, .fy-curriculo h3{font-family:var(--font-funnel-display),sans-serif;margin:0;letter-spacing:-.02em;text-wrap:balance;hyphens:manual}
+.fy-curriculo p{margin:0}
+.fy-curriculo .acc{font-family:var(--font-fraunces),Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.03em}
+.fy-curriculo .ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fy-curriculo .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fy-curriculo .fileh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fy-curriculo :focus-visible{outline:3px solid #0A72B9;outline-offset:3px}
+.fy-curriculo .pg{max-width:1320px;margin:0 auto;padding:18px clamp(14px,3vw,40px) 0}
+.fy-curriculo .pill{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:600;background:var(--sup,#fff);color:var(--ink,#131313);box-shadow:0 0 0 1.5px rgba(var(--linha-rgb,19,19,19),.16) inset;transition:transform .2s,box-shadow .2s,background .2s;text-decoration:none;white-space:nowrap}
+.fy-curriculo .pill:hover{transform:translateY(-1px)}
+.fy-curriculo .pill.ink{background:#131313;color:#50ACEF;box-shadow:none}
+.fy-curriculo .pill.lima{background:#0A72B9;color:#FFFFFF;box-shadow:none}
+.fy-curriculo .pill.sm{min-height:36px;padding:0 13px;font-size:13px}
+.fy-curriculo .pill.perigo{color:#B42318;box-shadow:0 0 0 1.5px rgba(180,35,24,.3) inset}
+html[data-tema="escuro"] .fy-curriculo .perigo{color:#FF8A7A;box-shadow:0 0 0 1.5px rgba(255,138,128,.35) inset}
+.fy-curriculo .pill[disabled], .fy-curriculo .pill[aria-disabled="true"]{opacity:.45;cursor:not-allowed;transform:none}
+.fy-curriculo .lnk{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.fy-curriculo .sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.fy-curriculo .sub a, .fy-curriculo .sub button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px;text-decoration:none;color:inherit}
+.fy-curriculo .sub .on{background:var(--sup,#fff);box-shadow:0 0 0 1.5px rgba(var(--linha-rgb,19,19,19),.14) inset}
+.fy-curriculo .sub .gratis{margin-left:auto;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;background:#0A72B9;color:#FFFFFF}
+@media (max-width:700px){
+  .fy-curriculo .sub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px;-webkit-mask:linear-gradient(90deg,#000 86%,transparent);mask:linear-gradient(90deg,#000 86%,transparent)}
+  .fy-curriculo .sub::-webkit-scrollbar{display:none}
+  .fy-curriculo .sub>*{flex:none;white-space:nowrap}
+  .fy-curriculo .sub .gratis{display:none}
+}
+.fy-curriculo .acd{display:grid;gap:8px}
+.fy-curriculo .acd-i{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;background:var(--sup,#fff);font-weight:700;box-shadow:0 0 0 1.5px rgba(var(--linha-rgb,19,19,19),.08) inset}
+.fy-curriculo .acd-i small{font-weight:500;opacity:.72;font-size:12px}
+.fy-curriculo .acd-i[aria-expanded="true"]{background:#131313;color:#fff}
+.fy-curriculo .volta{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;margin-bottom:12px}
+.fy-curriculo .blk{margin-bottom:16px}
+.fy-curriculo .blk-t b{display:block;font:700 16px var(--font-funnel-display),sans-serif}
+.fy-curriculo .blk-t span{display:block;font-size:13px;opacity:.7;margin-top:2px}
+.fy-curriculo .campo{display:grid;gap:6px;margin-bottom:12px}
+.fy-curriculo .campo>label, .fy-curriculo .campo .lb{font-size:13px;font-weight:700}
+.fy-curriculo .campo>label small{margin-left:4px}
+.fy-curriculo .campo label small, .fy-curriculo .campo .lb small{font-weight:500;opacity:.72}
+.fy-curriculo .in{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(var(--linha-rgb,19,19,19),.18);background:var(--sup,#fff);outline:none;transition:border-color .2s}
+.fy-curriculo .in:focus{border-color:#0A72B9}
+.fy-curriculo textarea.in{min-height:96px;resize:vertical;line-height:1.45}
+.fy-curriculo .in.erro{border-color:#D92D20}
+.fy-curriculo .dica{font-size:12px;opacity:.72;line-height:1.4}
+.fy-curriculo .chk{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:10px}
+.fy-curriculo .chk input{width:18px;height:18px;accent-color:#131313}
+.fy-curriculo .ai-b{all:unset;cursor:pointer;justify-self:start;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,#F0F2F5,#F4F6F8);color:#0A72B9}
+.fy-curriculo .ai-b::before{content:"✦"}
+.fy-curriculo .sug{padding:14px;border-radius:16px;background:#F4F6F8;border:1.5px dashed #0A72B9;display:grid;gap:10px;margin-bottom:14px;animation:cv-mod-in .35s both}
+.fy-curriculo .sug b{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#0A72B9}
+.fy-curriculo .sug p{font-size:14px;line-height:1.5;white-space:pre-line}
+.fy-curriculo .sug .ac{display:flex;flex-wrap:wrap;gap:6px}
+.fy-curriculo .sug.erro{background:#FFF4F2;border-color:#F04438}
+.fy-curriculo .lista{display:grid;gap:8px;margin-bottom:12px}
+.fy-curriculo .li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px;border-radius:14px;background:var(--sup,#fff);box-shadow:0 0 0 1.5px rgba(var(--linha-rgb,19,19,19),.08) inset}
+.fy-curriculo .li .th{width:46px;height:36px;border-radius:8px;overflow:hidden;background:#F0F2F5}
+.fy-curriculo .li .th img{width:100%;height:100%;object-fit:cover}
+.fy-curriculo .li .th.sem{display:none}
+.fy-curriculo .li b{display:block;font-size:14px;line-height:1.25}
+.fy-curriculo .li small{display:block;font-size:12px;opacity:.72}
+.fy-curriculo .li .tgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.fy-curriculo .tg{all:unset;cursor:pointer;font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:rgba(var(--linha-rgb,19,19,19),.07)}
+.fy-curriculo .tg[aria-pressed="true"]{background:#085B94;color:#FFFFFF}
+.fy-curriculo .li .ac{display:flex;gap:2px}
+.fy-curriculo .mb{all:unset;cursor:pointer;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;font-size:14px}
+.fy-curriculo .mb:hover{background:rgba(var(--linha-rgb,19,19,19),.08)}
+.fy-curriculo .mb[disabled]{opacity:.25;cursor:default}
+.fy-curriculo .li.arr{cursor:grab}
+.fy-curriculo .li.sobre{box-shadow:0 0 0 2px #0A72B9 inset}
+.fy-curriculo .li.ocu{opacity:.72}
+.fy-curriculo .bts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.fy-curriculo .nota{font-size:13px;line-height:1.45;padding:12px 14px;border-radius:14px;background:rgba(var(--linha-rgb,19,19,19),.06);margin-bottom:14px}
+.fy-curriculo .nota.alerta{background:#FBEFD0;color:#5c4400}
+.fy-curriculo .nota.ok{background:#E3F4EC;color:#1f4d30}
+.fy-curriculo .chipsed{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.fy-curriculo .chipsed span{display:inline-flex;align-items:center;gap:4px;padding:6px 6px 6px 11px;border-radius:999px;background:var(--sup,#fff);font-size:13px;font-weight:600;box-shadow:0 0 0 1.5px rgba(var(--linha-rgb,19,19,19),.1) inset}
+.fy-curriculo .chipsed button{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.fy-curriculo .chipsed button:hover{background:rgba(0,0,0,.08)}
+.fy-curriculo .ops{display:grid;gap:8px;margin-bottom:14px}
+.fy-curriculo .ops.g2{grid-template-columns:1fr 1fr}
+.fy-curriculo .ops.g3{grid-template-columns:1fr 1fr 1fr}
+.fy-curriculo .op{all:unset;box-sizing:border-box;cursor:pointer;padding:12px;border-radius:14px;background:var(--sup,#fff);box-shadow:0 0 0 1.5px rgba(var(--linha-rgb,19,19,19),.1) inset;font-size:14px;font-weight:700;transition:box-shadow .2s}
+.fy-curriculo .op small{display:block;font-weight:500;font-size:12px;opacity:.72;margin-top:3px}
+.fy-curriculo .op[aria-pressed="true"]{box-shadow:0 0 0 2.5px #131313 inset;background:#F4F6F8}
+.fy-curriculo .pals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.fy-curriculo .pal{all:unset;box-sizing:border-box;cursor:pointer;padding:8px;border-radius:14px;background:var(--sup,#fff);box-shadow:0 0 0 1.5px rgba(var(--linha-rgb,19,19,19),.1) inset;display:grid;gap:6px;font-size:12px;font-weight:700}
+.fy-curriculo .pal .sw{display:flex;height:28px;border-radius:8px;overflow:hidden}
+.fy-curriculo .pal .sw i{flex:1}
+.fy-curriculo .pal:hover{box-shadow:0 0 0 2px #0A72B9 inset}
+.fy-curriculo .cor{display:grid;grid-template-columns:1fr 44px 96px;gap:8px;align-items:center;margin-bottom:8px;font-size:13px;font-weight:600}
+.fy-curriculo .cor input[type=color]{width:44px;height:38px;padding:0;border:0;border-radius:10px;background:none;cursor:pointer}
+.fy-curriculo .cor .in{min-height:38px;padding:6px 8px;font:13px ui-monospace,monospace}
+.fy-curriculo .fts{display:grid;gap:6px;max-height:300px;overflow:auto;padding:4px;margin-bottom:14px;border-radius:14px;background:rgba(var(--linha-rgb,19,19,19),.04)}
+.fy-curriculo .ft{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--sup,#fff);font-size:20px;line-height:1.1}
+.fy-curriculo .ft small{font:600 11px var(--font-funnel-sans),sans-serif;opacity:.72;white-space:nowrap}
+.fy-curriculo .ft[aria-pressed="true"]{box-shadow:0 0 0 2.5px #131313 inset}
+.fy-curriculo .sld{display:grid;gap:4px;margin-bottom:12px}
+.fy-curriculo .sld label{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.fy-curriculo .sld input{width:100%;accent-color:#131313}
+.fy-curriculo .imgb{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--sup,#fff);margin-bottom:12px;box-shadow:0 0 0 1.5px rgba(var(--linha-rgb,19,19,19),.08) inset}
+.fy-curriculo .imgb .th{width:96px;height:72px;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(45deg,#E9EDF1 0 8px,#FAFAFA 8px 16px);display:grid;place-items:center;font-size:11px;opacity:.9}
+.fy-curriculo .imgb .th img{width:100%;height:100%;object-fit:cover}
+.fy-curriculo .imgb b{display:block;font-size:14px;margin-bottom:6px}
+.fy-curriculo .imgb .bts{margin:0}
+.fy-curriculo .crop{display:grid;gap:12px}
+.fy-curriculo .crop-f{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#111;touch-action:none;cursor:grab;user-select:none}
+.fy-curriculo .crop-f img{width:100%;height:100%;object-fit:cover;pointer-events:none;transform-origin:var(--ox) var(--oy)}
+.fy-curriculo .crop-f::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 33.3% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 66.6% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 0 33.3%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 0 66.6%/100% 1px no-repeat;pointer-events:none}
+.fy-curriculo .secs .li{grid-template-columns:auto 1fr auto}
+.fy-curriculo .secs .alca{cursor:grab;opacity:.5;font-size:18px;padding:0 4px}
+.fy-curriculo .cvw{display:grid;grid-template-columns:210px minmax(0,1fr) minmax(0,1.05fr);gap:0;border-top:1px solid rgba(var(--linha-rgb,19,19,19),.1);min-height:calc(100vh - 150px);min-height:calc(100dvh - 150px)}
+.fy-curriculo .cv-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px clamp(14px,2vw,22px);background:var(--sup,#fff);border-top:1px solid rgba(var(--linha-rgb,19,19,19),.1)}
+.fy-curriculo .cv-top select{min-height:38px;border-radius:999px;border:1.5px solid rgba(var(--linha-rgb,19,19,19),.18);background:transparent;padding:0 12px;font-weight:700;max-width:230px}
+.fy-curriculo .cv-top .sp{flex:1}
+.fy-curriculo .seg{display:inline-flex;padding:3px;border-radius:999px;background:rgba(var(--linha-rgb,19,19,19),.07)}
+.fy-curriculo .seg button{all:unset;cursor:pointer;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.fy-curriculo .seg button[aria-pressed="true"]{background:var(--sup,#fff);box-shadow:0 2px 6px -2px rgba(19,19,19,.3)}
+.fy-curriculo .ic-b{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(var(--linha-rgb,19,19,19),.16) inset}
+.fy-curriculo .ic-b[disabled]{opacity:.35;cursor:not-allowed}
+.fy-curriculo .salvo{font-size:13px;opacity:.75;white-space:nowrap}
+.fy-curriculo .salvo.erro{color:#B42318;opacity:1;font-weight:700}
+.fy-curriculo .passos-l{display:grid;align-content:start;gap:4px;padding:14px 10px;background:var(--sup,#fff);border-right:1px solid rgba(var(--linha-rgb,19,19,19),.1)}
+.fy-curriculo .ps{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;font-size:14px;font-weight:700}
+.fy-curriculo .ps i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-style:normal;font-size:12px;background:rgba(var(--linha-rgb,19,19,19),.08);flex:none}
+.fy-curriculo .ps.ok i{background:#085B94;color:#FFFFFF}
+.fy-curriculo .ps[aria-current="step"]{background:#131313;color:#fff}
+.fy-curriculo .ps[aria-current="step"] i{background:#0A72B9;color:#FFFFFF}
+.fy-curriculo .form-c{padding:20px clamp(14px,2.4vw,28px) 80px;overflow:auto}
+.fy-curriculo .form-c h2{font-size:28px;margin-bottom:6px}
+.fy-curriculo .form-c .pdesc{opacity:.75;font-size:14px;line-height:1.45;margin-bottom:16px}
+.fy-curriculo .prev{position:relative;background:repeating-conic-gradient(rgba(var(--linha-rgb,19,19,19),.035) 0 25%,transparent 0 50%) 0 0/24px 24px;padding:20px;overflow:auto;border-left:1px solid rgba(var(--linha-rgb,19,19,19),.1)}
+.fy-curriculo .prev-t{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;font-weight:600;opacity:.8;flex-wrap:wrap}
+.fy-curriculo .folha-w{container-type:inline-size;max-width:640px;margin:0 auto}
+.fy-curriculo .avanco{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.fy-curriculo .cv{--u:calc(100cqw / 595);--ac:#2B2F33;--act:#fff;position:relative;width:100%;min-height:calc(var(--u)*842);background:#fff;color:#111821;box-shadow:0 30px 60px -30px rgba(19,19,19,.45);font-family:var(--font-funnel-sans),Arial,sans-serif;font-size:calc(var(--u)*10);line-height:1.38;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--u)*841),rgba(220,40,40,.45) calc(var(--u)*841),rgba(220,40,40,.45) calc(var(--u)*842));display:grid;align-content:start;animation:cv-cvin .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes cv-cvin{from{opacity:.4;transform:translateY(8px)}}
+.fy-curriculo .cv h1, .fy-curriculo .cv h2{font-family:var(--font-funnel-display),Arial,sans-serif;margin:0;letter-spacing:-.01em}
+.fy-curriculo .cv p{margin:0}
+.fy-curriculo .cv a{color:inherit;text-decoration:none}
+.fy-curriculo .cv-h{display:flex;gap:calc(var(--u)*14);align-items:flex-start;padding:calc(var(--u)*46) calc(var(--u)*46) calc(var(--u)*12)}
+.fy-curriculo .cv-h>div{flex:1}
+.fy-curriculo .cv-h h1{font-size:calc(var(--u)*24);line-height:1.1}
+.fy-curriculo .cv-c{font-size:calc(var(--u)*11.5);margin-top:calc(var(--u)*3);color:#4D5258}
+.fy-curriculo .cv-ct, .fy-curriculo .cv-lk{font-size:calc(var(--u)*9);color:#4D5258;margin-top:calc(var(--u)*5);display:flex;flex-wrap:wrap;gap:calc(var(--u)*4) calc(var(--u)*12)}
+.fy-curriculo .cv-lk a{color:var(--ac)}
+.fy-curriculo .cv-qr{width:calc(var(--u)*66);height:calc(var(--u)*66);image-rendering:pixelated;flex:none}
+.fy-curriculo .cv-f{width:calc(var(--u)*96);height:calc(var(--u)*96);border-radius:50%;object-fit:cover;flex:none}
+.fy-curriculo .cv-m{padding:0 calc(var(--u)*46) calc(var(--u)*40)}
+.fy-curriculo .cv-m section{margin-top:calc(var(--u)*12)}
+.fy-curriculo .cv-m h2{font-size:calc(var(--u)*10.5);text-transform:uppercase;letter-spacing:.04em;color:var(--ac);border-bottom:calc(var(--u)*.8) solid var(--ac);padding-bottom:calc(var(--u)*3);margin-bottom:calc(var(--u)*8)}
+.fy-curriculo .cv-it{margin-bottom:calc(var(--u)*8)}
+.fy-curriculo .cv-it b{display:block;font-size:calc(var(--u)*10.5)}
+.fy-curriculo .cv-it small{display:block;font-size:calc(var(--u)*9);color:#4D5258;font-style:italic}
+.fy-curriculo .cv-it p{margin-top:calc(var(--u)*2)}
+.fy-curriculo .cv-it ul{margin:calc(var(--u)*2) 0 0;padding-left:calc(var(--u)*14)}
+.fy-curriculo .cv-ln{margin-bottom:calc(var(--u)*3)}
+.fy-curriculo .cv.trad{font-family:Helvetica,Arial,sans-serif}
+.fy-curriculo .cv.trad h1, .fy-curriculo .cv.trad h2{font-family:Helvetica,Arial,sans-serif;font-weight:700}
+.fy-curriculo .cv.cr-coluna{grid-template-columns:calc(var(--u)*190) 1fr;background-color:#fff}
+.fy-curriculo .cv.cr-coluna .cv-lado{grid-row:1/span 2;background:var(--ac);color:var(--act);padding:calc(var(--u)*46) calc(var(--u)*20) calc(var(--u)*30) calc(var(--u)*30);display:grid;align-content:start;gap:calc(var(--u)*10)}
+.fy-curriculo .cv.cr-coluna .cv-h{grid-column:2;padding-left:calc(var(--u)*30);padding-top:calc(var(--u)*60)}
+.fy-curriculo .cv.cr-coluna .cv-h h1, .fy-curriculo .cv.cr-coluna .cv-h .cv-c, .fy-curriculo .cv.cr-coluna .cv-ct, .fy-curriculo .cv.cr-coluna .cv-lk, .fy-curriculo .cv.cr-coluna .cv-f, .fy-curriculo .cv.cr-coluna .cv-qr.topo{display:none}
+.fy-curriculo .cv.cr-coluna .cv-m{grid-column:2;padding-left:calc(var(--u)*30);padding-right:calc(var(--u)*40)}
+.fy-curriculo .cv-lado h1{font-size:calc(var(--u)*22);line-height:1.1;color:inherit}
+.fy-curriculo .cv-lado .lb{font-size:calc(var(--u)*8);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-top:calc(var(--u)*8)}
+.fy-curriculo .cv-lado p, .fy-curriculo .cv-lado a{font-size:calc(var(--u)*9);overflow-wrap:anywhere}
+.fy-curriculo .cv-lado .cv-f{width:calc(var(--u)*120);height:calc(var(--u)*120)}
+.fy-curriculo .cv.cr-editorial .cv-h{border-bottom:none;padding-top:calc(var(--u)*60)}
+.fy-curriculo .cv.cr-editorial .cv-h h1{font-size:calc(var(--u)*38);line-height:1}
+.fy-curriculo .cv.cr-editorial .cv-c{color:var(--ac);font-weight:600;font-size:calc(var(--u)*12)}
+.fy-curriculo .cv.cr-editorial .cv-f{border-radius:0;width:calc(var(--u)*110);height:calc(var(--u)*130)}
+.fy-curriculo .cv.cr-editorial .cv-m h2{border:none;text-transform:none;font-size:calc(var(--u)*13);letter-spacing:-.01em;font-weight:800}
+.fy-curriculo .cv.cr-editorial::before{content:"";position:absolute;left:calc(var(--u)*46);top:calc(var(--u)*40);width:calc(var(--u)*60);height:calc(var(--u)*5);background:var(--ac)}
+.fy-curriculo .cv.cr-bloco .cv-h{background:var(--ac);color:var(--act);padding-bottom:calc(var(--u)*30);min-height:calc(var(--u)*190)}
+.fy-curriculo .cv.cr-bloco .cv-h .cv-c, .fy-curriculo .cv.cr-bloco .cv-ct, .fy-curriculo .cv.cr-bloco .cv-lk, .fy-curriculo .cv.cr-bloco .cv-lk a{color:var(--act)}
+.fy-curriculo .cv.cr-bloco .cv-m h2{border:none;color:#111821;text-transform:none;font-size:calc(var(--u)*13);position:relative;padding-bottom:calc(var(--u)*6)}
+.fy-curriculo .cv.cr-bloco .cv-m h2::after{content:"";position:absolute;left:0;bottom:0;width:calc(var(--u)*26);height:calc(var(--u)*4);background:var(--ac)}
+.fy-curriculo .cv.cr-bloco .cv-f{border:calc(var(--u)*4) solid #fff}
+.fy-curriculo .ia{position:fixed;top:0;right:0;bottom:0;z-index:85;width:min(480px,100%);background:var(--papel,#F4F4F4);color:var(--ink,#131313);box-shadow:-30px 0 60px -30px rgba(0,0,0,.5);display:grid;grid-template-rows:auto auto 1fr auto;animation:cv-ia-in .4s cubic-bezier(.2,.8,.2,1) both}
+.fy-curriculo .ia.sai{animation:cv-ia-out .25s ease-in both}
+@keyframes cv-ia-in{from{transform:translateX(100%)}}
+@keyframes cv-ia-out{to{transform:translateX(100%)}}
+.fy-curriculo .ia-bd{position:fixed;inset:0;z-index:84;background:rgba(19,19,19,.35);animation:cv-fade .3s both}
+.fy-curriculo .ia-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid rgba(var(--linha-rgb,19,19,19),.1)}
+.fy-curriculo .ia-h h2{font-size:22px}
+.fy-curriculo .ia-h .sp{flex:1}
+.fy-curriculo .ia-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px}
+.fy-curriculo .ia-st.on{background:#E3F4EC;color:#14774F}
+.fy-curriculo .ia-st.off{background:#FBEFD0;color:#8A5A00}
+.fy-curriculo .ia-tabs{display:flex;gap:6px;padding:10px 18px}
+.fy-curriculo .ia-c{overflow:auto;padding:6px 18px 18px;display:grid;gap:10px;align-content:start}
+.fy-curriculo .msg{max-width:88%;padding:12px 14px;border-radius:18px;font-size:14px;line-height:1.5;white-space:pre-line;animation:cv-mod-in .3s both}
+.fy-curriculo .msg.m-eu{justify-self:end;background:#131313;color:#fff;border-bottom-right-radius:6px}
+.fy-curriculo .msg.m-ia{justify-self:start;background:var(--sup,#fff);border-bottom-left-radius:6px;box-shadow:0 0 0 1.5px rgba(var(--linha-rgb,19,19,19),.08) inset}
+.fy-curriculo .sug-c{justify-self:stretch;padding:14px;border-radius:18px;background:#F4F6F8;border:1.5px dashed #0A72B9;display:grid;gap:10px}
+.fy-curriculo .sug-c b{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#0A72B9}
+.fy-curriculo .sug-c p{font-size:14px;line-height:1.5;white-space:pre-line}
+.fy-curriculo .sug-c .ac{display:flex;flex-wrap:wrap;gap:6px}
+.fy-curriculo .ia-f{padding:12px 18px 18px;border-top:1px solid rgba(var(--linha-rgb,19,19,19),.1);display:grid;gap:8px}
+.fy-curriculo .ia-f .linha{display:flex;gap:8px}
+.fy-curriculo .ia-f textarea{flex:1;min-height:52px}
+.fy-curriculo .res-v{display:grid;gap:12px}
+.fy-curriculo .res-v h3{font-size:15px;margin-bottom:4px}
+.fy-curriculo .res-v ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+.fy-curriculo .res-v .bx{padding:14px;border-radius:16px;background:var(--sup,#fff)}
+.fy-curriculo .ov{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px}
+.fy-curriculo .ov .bd{position:absolute;inset:0;background:rgba(19,19,19,.55);animation:cv-fade .3s both}
+.fy-curriculo .ov .cx{position:relative;width:min(520px,100%);padding:26px;border-radius:26px;background:var(--papel,#F4F4F4);animation:cv-abre .35s cubic-bezier(.2,.8,.2,1) both}
+.fy-curriculo .ov h2{font-size:26px;margin-bottom:8px}
+.fy-curriculo .ov p{opacity:.8;line-height:1.45;margin-bottom:16px}
+@keyframes cv-fade{from{opacity:0}}
+@keyframes cv-abre{from{opacity:0;transform:scale(.9)}}
+@keyframes cv-mod-in{from{opacity:0;transform:translateY(8px)}}
+.fy-curriculo .rodape{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+@media (max-width:1180px){
+  .fy-curriculo .cvw{grid-template-columns:180px 1fr}
+  .fy-curriculo .prev{grid-column:1/-1;border-left:0;border-top:1px solid rgba(var(--linha-rgb,19,19,19),.1)}
+}
+@media (max-width:760px){
+  .fy-curriculo .cvw{grid-template-columns:1fr}
+  .fy-curriculo .passos-l{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid rgba(var(--linha-rgb,19,19,19),.1)}
+  .fy-curriculo .ps{flex:none}
+  .fy-curriculo .ps span{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){
+  .fy-curriculo .cv, .fy-curriculo .ia, .fy-curriculo .msg, .fy-curriculo .ov .cx{animation:none!important}
+}
+.fy-curriculo .pg{padding-top:0}
+.fy-curriculo .sub .em-breve{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px;opacity:.45;cursor:not-allowed}

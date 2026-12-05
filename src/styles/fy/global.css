@@ -16,5 +16,5 @@ html[data-tema="escuro"] .fy-toast { background: #1C2430; box-shadow: 0 20px 40p
 @keyframes fy-tst { from { transform: translateY(40px) scale(.8); opacity: 0; } }
 /* No celular a barra de baixo ocupa o pé da tela: o aviso sobe. */
 @media (max-width: 1100px) { body:has(.fbar) .fy-toasts { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
-body:has(.modal-scrim) .fy-toasts { bottom: auto; top: calc(16px + env(safe-area-inset-top, 0px)); }
+body:has(.modal-scrim) .fy-toasts, body:has(.fy-perfil .barra) .fy-toasts { bottom: auto; top: calc(16px + env(safe-area-inset-top, 0px)); }
 @media (prefers-reduced-motion: reduce) { .fy-toast { animation: none; } }

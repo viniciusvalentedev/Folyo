@@ -1,15 +1,17 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { signOutAction } from '@/app/(auth)/actions'
 import { FolyoLogo } from '@/components/brand/Logo'
 import { PromoLaunchModal } from '@/components/cart/PromoLaunchModal'
 import { useApp } from '@/components/providers/AppState'
+import { useShop } from '@/components/providers/Shop'
 import { ThemeToggle } from '@/components/providers/Theme'
 import { RouteFocus, useMenuFocus } from '@/lib/a11y'
+import { formatDayMonth, plural } from '@/lib/format'
 import { FY_NAV, activeNav, topVariant } from './fy-nav'
 
 /** Id do espaço do topo onde uma página pode colocar botões próprios (ex.: "Arrumar página" no Início). */
@@ -91,6 +93,90 @@ function CapsNav({ path }: { path: string | null }) {
         )
       })}
     </nav>
+  )
+}
+
+/** Carrinho no topo (o protótipo não tinha; mantido a pedido do Vini). O número vem do carrinho do servidor. */
+function TopCart() {
+  const { cart } = useShop()
+  const n = cart.ready ? cart.count : 0
+  return (
+    <Link href="/carrinho" className="tema-tg top-ic" aria-label={n ? `Carrinho, ${plural(n, 'curso', 'cursos')}` : 'Carrinho'}>
+      <svg className="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 8h14l-1.2 12H6.2z M9 8V7a3 3 0 0 1 6 0v1" />
+      </svg>
+      {n > 0 && (
+        // A chave muda com o número: a animação do contador roda de novo a cada mudança.
+        <span key={n} className="top-n" aria-hidden="true">
+          {n}
+        </span>
+      )}
+    </Link>
+  )
+}
+
+/** Sino com os avisos do aluno (o protótipo não tinha; mantido a pedido do Vini). */
+function TopBell() {
+  const { s, a } = useApp()
+  const router = useRouter()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const close = useCallback(() => setOpen(false), [])
+  useMenuFocus(ref, open, close, '.cm-i')
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
+  }, [open])
+  const unread = s.notifications.filter((n) => !n.read).length
+  return (
+    <div className="conta" ref={ref}>
+      <button
+        type="button"
+        className="tema-tg top-ic"
+        aria-label={`Notificações${unread ? `, ${unread} não lidas` : ''}`}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen(!open)}
+      >
+        <svg className="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z M10 20.5a2 2 0 0 0 4 0" />
+        </svg>
+        {unread > 0 && <i className="top-dot" aria-hidden="true" />}
+      </button>
+      {open && (
+        <div className="conta-m nt-m" role="menu" aria-label="Notificações">
+          <div className="nt-h">
+            <b>Notificações</b>
+            {unread > 0 && (
+              <button type="button" className="nt-todas" onClick={a.markAllRead}>
+                Marcar todas como lidas
+              </button>
+            )}
+          </div>
+          {s.notifications.length === 0 && <p className="nt-vazio">Tudo em dia por aqui.</p>}
+          {s.notifications.slice(0, 6).map((n) => (
+            <button
+              key={n.id}
+              type="button"
+              role="menuitem"
+              className={'cm-i nt-i' + (n.read ? '' : ' nova')}
+              onClick={() => {
+                a.markNotification(n.id)
+                setOpen(false)
+                if (n.to) router.push(n.to)
+              }}
+            >
+              <span>{n.text}</span>
+              <small>{formatDayMonth(n.date)}</small>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -205,6 +291,8 @@ function Header({ path, setSlot }: { path: string | null; setSlot: SetSlot }) {
           <CapsNav path={path} />
           <div className="acoes" id={TOP_ACTIONS_ID} ref={setSlot} />
           <span className="lado">
+            <TopCart />
+            <TopBell />
             <ThemeToggle />
             <AccountMenu />
           </span>

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import { ProfileView } from './ProfileView'
+import { PerfilView } from './PerfilView'
 
-export const metadata: Metadata = { title: 'Perfil' }
+export const metadata: Metadata = { title: 'Perfil e configurações' }
 
 export default function PerfilPage() {
-  return <ProfileView />
+  return <PerfilView />
 }

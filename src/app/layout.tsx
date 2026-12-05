@@ -41,6 +41,8 @@ import '@/styles/fy/inicio.css'
 import '@/styles/fy/explorar.css'
 import '@/styles/fy/progresso.css'
 import '@/styles/fy/projetos.css'
+import '@/styles/fy/perfil.css'
+import '@/styles/fy/curriculo.css'
 
 /*
  * Fontes servidas pelo próprio site (arquivos em src/app/fonts).

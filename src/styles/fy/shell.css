@@ -59,3 +59,23 @@
 .fy-shell .pular{position:absolute;left:12px;top:-60px;z-index:200;padding:12px 18px;border-radius:999px;background:var(--smalt,#131313);color:#fff;font-weight:700;text-decoration:none}
 .fy-shell .pular:focus{top:12px}
 .fy-shell .funnel .pgtop{font-family:var(--font-funnel-sans),system-ui,sans-serif}
+/* Carrinho e sino no topo (não estavam no protótipo; ficam a pedido do Vini). Mesmo botão redondo do sol/lua. */
+.fy-shell .top-ic{position:relative;text-decoration:none}
+.fy-shell .top-ic:hover{background:rgba(var(--linha-rgb,19,19,19),.07)}
+.fy-shell .top-ic:focus-visible{outline:3px solid #0A72B9;outline-offset:2px}
+.fy-shell .top-n{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:grid;place-items:center;background:#C8F04A;color:#131313;font:800 11px/1 var(--font-bricolage),sans-serif;box-shadow:0 0 0 2px var(--papel,#F4F4F4);animation:shell-cm-abre .3s cubic-bezier(.2,.8,.2,1.4) both}
+.fy-shell .top-dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:#0A72B9;box-shadow:0 0 0 2px var(--papel,#F4F4F4)}
+html[data-tema="escuro"] .fy-shell .top-dot{background:#50ACEF}
+.fy-shell .nt-m{width:min(340px,calc(100vw - 24px))}
+.fy-shell .nt-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 10px;border-bottom:1px solid rgba(var(--linha-rgb,19,19,19),.1);margin-bottom:6px}
+.fy-shell .nt-h b{font-size:15px}
+.fy-shell .nt-todas{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:#0A72B9;text-decoration:underline;text-underline-offset:3px}
+html[data-tema="escuro"] .fy-shell .nt-todas{color:#50ACEF}
+.fy-shell .nt-vazio{margin:0;padding:14px 10px;font-size:14px;opacity:.72}
+.fy-shell .nt-i{flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;font-weight:500;line-height:1.35}
+.fy-shell .nt-i small{font-size:12px;opacity:.6}
+.fy-shell .nt-i.nova{font-weight:700}
+.fy-shell .nt-i.nova::before{content:'';position:absolute;left:8px;top:17px;width:6px;height:6px;border-radius:50%;background:#0A72B9}
+.fy-shell .nt-i{position:relative;padding-left:20px}
+@media (max-width:560px){.fy-shell .lado{gap:4px}.fy-shell .lado .tema-tg{width:40px;height:40px}}
+@media (max-width:560px){.fy-shell .nt-m{position:fixed;left:12px;right:12px;top:76px;width:auto}}

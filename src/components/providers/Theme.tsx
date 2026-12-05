@@ -69,6 +69,40 @@ function switchTheme(next: Theme, x: number, y: number) {
   applyTheme(next)
 }
 
+/** Avisa quem mostra a escolha do tema (Perfil › Aparência) que ela mudou nesta aba. */
+const CHOICE_EVENT = 'folyo:tema'
+
+function subscribeChoice(notify: () => void) {
+  window.addEventListener(CHOICE_EVENT, notify)
+  window.addEventListener('storage', notify)
+  return () => {
+    window.removeEventListener(CHOICE_EVENT, notify)
+    window.removeEventListener('storage', notify)
+  }
+}
+
+/**
+ * Escolha de tema da pessoa: 'claro', 'escuro' ou 'auto' (sem escolha salva: segue o aparelho).
+ * No servidor vale null (a escolha fica no navegador). `choose('auto')` apaga a escolha e volta ao tema do aparelho.
+ */
+export function useThemeChoice() {
+  const choice = useSyncExternalStore(subscribeChoice, () => savedTheme() ?? 'auto', () => null)
+  const { setTheme } = useTheme()
+  const choose = useCallback(
+    (next: Theme | 'auto', from?: { x: number; y: number }) => {
+      if (next !== 'auto') return setTheme(next, from)
+      try {
+        window.localStorage.removeItem(THEME_STORAGE_KEY)
+      } catch {}
+      window.dispatchEvent(new Event(CHOICE_EVENT))
+      const device = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'
+      switchTheme(device, from?.x ?? innerWidth - 40, from?.y ?? 40)
+    },
+    [setTheme],
+  )
+  return { choice, choose }
+}
+
 export function useTheme() {
   const theme = useSyncExternalStore(subscribe, readTheme, () => 'claro' as Theme)
 
@@ -98,6 +132,7 @@ export function useTheme() {
     } catch {
       // Sem localStorage (aba anônima, por exemplo): o tema vale só até fechar a aba.
     }
+    window.dispatchEvent(new Event(CHOICE_EVENT))
     switchTheme(next, from?.x ?? innerWidth - 40, from?.y ?? 40)
   }, [])
 
