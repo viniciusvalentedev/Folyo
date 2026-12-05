@@ -113,38 +113,17 @@ export const chooseableTrails = (trails: readonly Trail[]) => trails.filter((t) 
 export const GENERIC_SKILLS = ['Marketing', 'Vendas', 'Comunicação', 'Tecnologia', 'Gestão', 'Design', 'Idiomas', 'Carreira']
 
 // ---------- Primeiro acesso ----------
+// As três perguntas do protótipo da Gigi: a placa (momento), a pasta (o que procura) e "o que forma a sua Folyo" (skills).
+// Os ids ficam gravados no perfil; mudar um texto aqui não mexe no que já está salvo.
 
 export type LifeStage = { id: string; title: string; desc: string; icon: IconName; headline: string }
 
 export const LIFE_STAGES: LifeStage[] = [
-  {
-    id: 'ensino-medio',
-    title: 'Estou no ensino médio',
-    desc: 'Quero começar a me preparar para o futuro.',
-    icon: 'BookOpen',
-    headline: 'Estudante do ensino médio',
-  },
-  {
-    id: 'terminei-escola',
-    title: 'Terminei a escola',
-    desc: 'Já me formei no ensino médio e não faço faculdade.',
-    icon: 'Flag',
-    headline: 'Ensino médio completo',
-  },
-  {
-    id: 'faculdade',
-    title: 'Estou na faculdade',
-    desc: 'Quero desenvolver habilidades para minha carreira.',
-    icon: 'GraduationCap',
-    headline: 'Estudante universitário',
-  },
-  {
-    id: 'formado',
-    title: 'Já me formei na faculdade',
-    desc: 'Quero avançar profissionalmente e explorar novas oportunidades.',
-    icon: 'Briefcase',
-    headline: 'Graduação concluída',
-  },
+  { id: 'ensino-medio', title: 'Ensino médio', desc: 'ainda na escola', icon: 'BookOpen', headline: 'Estudante do ensino médio' },
+  { id: 'terminei-escola', title: 'Fora da escola', desc: 'ainda sem faculdade', icon: 'Flag', headline: 'Ensino médio completo' },
+  { id: 'faculdade', title: 'Cursando faculdade', desc: 'na graduação', icon: 'GraduationCap', headline: 'Estudante universitário' },
+  { id: 'formado', title: 'Já me formei', desc: 'começando a carreira', icon: 'Award', headline: 'Graduação concluída' },
+  { id: 'trabalho', title: 'Já trabalho', desc: 'quero crescer', icon: 'Briefcase', headline: 'Profissional em crescimento' },
 ]
 
 export type OnboardingOption = {
@@ -156,31 +135,50 @@ export type OnboardingOption = {
   trail: string | null
   /** "Ainda estou descobrindo": não vira interesse, só marca que a pessoa está explorando. */
   open?: boolean
+  /** Opção antiga: não aparece mais no primeiro acesso, mas continua valendo para quem já tinha escolhido. */
+  legacy?: boolean
 }
 
+/** Pergunta 3 ("O que forma a sua Folyo?"): skills e áreas que a pessoa enxerga em si ou quer desenvolver. */
 export const AREAS: OnboardingOption[] = [
+  { id: 'criatividade', label: 'Criatividade', icon: 'Lightbulb', skills: ['Criatividade'], trail: null },
+  { id: 'comunicacao', label: 'Comunicação', icon: 'Mic', skills: ['Comunicação'], trail: null },
+  { id: 'resolucao-problemas', label: 'Resolução de problemas', icon: 'Puzzle', skills: ['Resolução de problemas'], trail: null },
+  { id: 'trabalho-equipe', label: 'Trabalho em equipe', icon: 'Users', skills: ['Trabalho em equipe'], trail: null },
+  { id: 'design', label: 'Design', icon: 'Palette', skills: ['Design'], trail: 'criativo' },
   { id: 'marketing', label: 'Marketing', icon: 'Megaphone', skills: ['Marketing'], trail: 'marketing' },
+  { id: 'tecnologia', label: 'Tecnologia', icon: 'Code', skills: ['Tecnologia'], trail: 'programacao' },
+  { id: 'programacao', label: 'Programação', icon: 'Code', skills: ['Programação', 'Tecnologia'], trail: 'programacao' },
   { id: 'vendas', label: 'Vendas', icon: 'Handshake', skills: ['Vendas'], trail: 'vendas' },
-  { id: 'tecnologia', label: 'Tecnologia, programação e inteligência artificial', icon: 'Code', skills: ['Tecnologia'], trail: 'programacao' },
-  { id: 'design', label: 'Design gráfico e comunicação visual', icon: 'Palette', skills: ['Design'], trail: 'criativo' },
-  { id: 'arquitetura', label: 'Arquitetura', icon: 'Building2', skills: ['Design'], trail: 'criativo' },
-  { id: 'comunicacao', label: 'Comunicação e oratória', icon: 'Mic', skills: ['Comunicação'], trail: null },
-  { id: 'gestao', label: 'Gestão e administração', icon: 'ClipboardList', skills: ['Gestão'], trail: 'familia' },
-  { id: 'empreendedorismo', label: 'Empreendedorismo e negócios', icon: 'Rocket', skills: ['Gestão', 'Vendas', 'Marketing'], trail: 'familia' },
-  { id: 'dados', label: 'Dados e análise de negócios', icon: 'ChartColumn', skills: ['Tecnologia', 'Gestão'], trail: 'programacao' },
-  { id: 'rh', label: 'Recursos humanos', icon: 'Users', skills: ['Comunicação', 'Carreira'], trail: null },
-  { id: 'idiomas', label: 'Inglês e outros idiomas', icon: 'Languages', skills: ['Idiomas'], trail: 'ingles' },
-  { id: 'descobrindo', label: 'Ainda estou descobrindo meus interesses', icon: 'Compass', skills: [], trail: null, open: true },
+  { id: 'idiomas', label: 'Idiomas', icon: 'Languages', skills: ['Idiomas'], trail: 'ingles' },
+  { id: 'organizacao', label: 'Organização', icon: 'ClipboardList', skills: ['Organização', 'Gestão'], trail: null },
+  { id: 'escrita', label: 'Escrita', icon: 'FileText', skills: ['Escrita', 'Comunicação'], trail: null },
+  { id: 'ia', label: 'Inteligência artificial', icon: 'Sparkles', skills: ['Inteligência artificial', 'Tecnologia'], trail: 'programacao' },
+  { id: 'foto-video', label: 'Foto e vídeo', icon: 'Clapperboard', skills: ['Foto e vídeo'], trail: null },
+  { id: 'empreendedorismo', label: 'Empreendedorismo', icon: 'Rocket', skills: ['Empreendedorismo', 'Gestão', 'Vendas'], trail: 'familia' },
+  { id: 'financas', label: 'Finanças', icon: 'Wallet', skills: ['Finanças', 'Gestão'], trail: 'familia' },
+  { id: 'lideranca', label: 'Liderança', icon: 'Flag', skills: ['Liderança'], trail: null },
+  { id: 'arquitetura', label: 'Arquitetura', icon: 'Building2', skills: ['Arquitetura', 'Design'], trail: 'criativo' },
 ]
 
+/** Pergunta 2 ("O que você procura na Folyo?"). */
 export const WANTS: OnboardingOption[] = [
-  { id: 'estagio', label: 'Conseguir meu primeiro estágio', icon: 'Briefcase', skills: ['Carreira'], trail: 'estagio' },
-  { id: 'emprego', label: 'Conquistar meu primeiro emprego', icon: 'BadgeCheck', skills: ['Carreira'], trail: 'estagio' },
-  { id: 'curriculo', label: 'Melhorar meu currículo e portfólio', icon: 'FileText', skills: [], trail: null },
-  { id: 'processos', label: 'Me preparar para processos seletivos', icon: 'ClipboardList', skills: ['Carreira', 'Comunicação'], trail: 'estagio' },
-  { id: 'entrevistas', label: 'Aprender a me destacar em entrevistas', icon: 'MessageCircle', skills: ['Carreira', 'Comunicação'], trail: 'estagio' },
-  { id: 'habilidades', label: 'Desenvolver habilidades profissionais', icon: 'Sparkles', skills: [], trail: null },
+  { id: 'estagio', label: 'Primeiro estágio', icon: 'Briefcase', skills: ['Carreira'], trail: 'estagio' },
+  { id: 'emprego', label: 'Primeiro emprego', icon: 'BadgeCheck', skills: ['Carreira'], trail: 'estagio' },
+  { id: 'habilidades', label: 'Novas habilidades', icon: 'Lightbulb', skills: [], trail: null },
+  { id: 'curriculo', label: 'Meu currículo', icon: 'FileText', skills: [], trail: null },
+  { id: 'portfolio', label: 'Meu portfólio', icon: 'LayoutGrid', skills: [], trail: null },
+  { id: 'crescer', label: 'Crescer na carreira', icon: 'TrendingUp', skills: ['Carreira'], trail: null },
+  { id: 'empreender', label: 'Empreender', icon: 'Rocket', skills: ['Empreendedorismo', 'Gestão'], trail: 'familia' },
+  { id: 'mudar-area', label: 'Mudar de área', icon: 'Compass', skills: [], trail: null },
+  // Do primeiro acesso antigo: quem escolheu continua vendo.
+  { id: 'processos', label: 'Me preparar para processos seletivos', icon: 'ClipboardList', skills: ['Carreira', 'Comunicação'], trail: 'estagio', legacy: true },
+  { id: 'entrevistas', label: 'Aprender a me destacar em entrevistas', icon: 'MessageCircle', skills: ['Carreira', 'Comunicação'], trail: 'estagio', legacy: true },
 ]
+
+/** Limites do banco (profiles): até 6 objetivos (goals_wants) e 15 interesses (interests). */
+export const MAX_WANTS = 6
+export const MAX_INTERESTS = 15
 
 export const STAGE_IDS = LIFE_STAGES.map((s) => s.id)
 export const AREA_IDS = AREAS.map((a) => a.id)
@@ -213,7 +211,6 @@ export function computeOnboarding(input: { stage: string; areas: string[]; wants
   // A trilha sugerida tem que existir e estar ativa (o painel pode ter desativado ou excluído a de sempre).
   const offered = (id: string | null) => !!id && trails.some((t) => t.id === id && t.active)
   const primary = (areas.find((a) => offered(a.trail)) ?? wants.find((w) => offered(w.trail)))?.trail ?? null
-  const trail = findTrail(trails, primary)
 
   return {
     stage: stage.id,
@@ -223,7 +220,6 @@ export function computeOnboarding(input: { stage: string; areas: string[]; wants
     wants: wants.map((w) => w.id),
     skills,
     primary,
-    text: wants.length ? wants[0].label : (trail?.title ?? ''),
   }
 }
 

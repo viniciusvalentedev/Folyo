@@ -2,53 +2,95 @@
    Extraído do protótipo da Folyo (artefato da Gigi). */
 
 /* ---------- Entrada ---------- */
-.login { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); background: var(--ink); }
-.login-art { position: relative; overflow: hidden; isolation: isolate; padding-block: 40px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; background: var(--blue); color: #fff; }
-.login-brand { display: flex; align-items: center; gap: 10px; }
-.login-words { display: grid; font-size: clamp(48px, 7.5vw, 112px); line-height: .92; letter-spacing: -0.05em; color: #fff; font-weight: 600; }
-.login-words span { display: block; animation: wordIn .8s var(--ease) both; }
-.login-words span:nth-child(2) { animation-delay: .12s; }
-.login-words span:nth-child(3) { animation-delay: .24s; color: var(--lime); }
-.login-sub { color: rgba(255,255,255,.8); max-width: 40ch; font-size: 17px; }
-.login-svg { overflow: visible; position: absolute; right: -60px; top: -40px; width: 70%; max-width: 560px; z-index: -1; }
-.login-form-wrap { display: grid; place-items: center; padding-block: 40px; padding-left: 24px; padding-right: max(24px, env(safe-area-inset-right, 0px)); background: var(--paper); color: var(--ink); --fg: var(--ink); --mute: #5D5B72; --line: #E2E0EC; --line-2: #CFCCE0; --input: #fff; --focus: var(--blue); --err-c: var(--err-ink); --card: #fff; --card-2: var(--paper-3); --hover: rgba(45,36,200,.045); color-scheme: light; }
-.login-form { width: 100%; max-width: 380px; display: grid; gap: 18px; }
-.login-form h2 { font-size: 30px; }
-.login-foot { text-align: center; }
+
+.login:where(:not(.fy-pg, .fy-pg *)) { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); background: var(--ink); }
+
+.login-art:where(:not(.fy-pg, .fy-pg *)) { position: relative; overflow: hidden; isolation: isolate; padding-block: 40px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; background: var(--blue); color: #fff; }
+
+.login-brand:where(:not(.fy-pg, .fy-pg *)) { display: flex; align-items: center; gap: 10px; }
+
+.login-words:where(:not(.fy-pg, .fy-pg *)) { display: grid; font-size: clamp(48px, 7.5vw, 112px); line-height: .92; letter-spacing: -0.05em; color: #fff; font-weight: 600; }
+
+.login-words span:where(:not(.fy-pg, .fy-pg *)) { display: block; animation: wordIn .8s var(--ease) both; }
+
+.login-words span:nth-child(2):where(:not(.fy-pg, .fy-pg *)) { animation-delay: .12s; }
+
+.login-words span:nth-child(3):where(:not(.fy-pg, .fy-pg *)) { animation-delay: .24s; color: var(--lime); }
+
+.login-sub:where(:not(.fy-pg, .fy-pg *)) { color: rgba(255,255,255,.8); max-width: 40ch; font-size: 17px; }
+
+.login-svg:where(:not(.fy-pg, .fy-pg *)) { overflow: visible; position: absolute; right: -60px; top: -40px; width: 70%; max-width: 560px; z-index: -1; }
+
+.login-form-wrap:where(:not(.fy-pg, .fy-pg *)) { display: grid; place-items: center; padding-block: 40px; padding-left: 24px; padding-right: max(24px, env(safe-area-inset-right, 0px)); background: var(--paper); color: var(--ink); --fg: var(--ink); --mute: #5D5B72; --line: #E2E0EC; --line-2: #CFCCE0; --input: #fff; --focus: var(--blue); --err-c: var(--err-ink); --card: #fff; --card-2: var(--paper-3); --hover: rgba(45,36,200,.045); color-scheme: light; }
+
+.login-form:where(:not(.fy-pg, .fy-pg *)) { width: 100%; max-width: 380px; display: grid; gap: 18px; }
+
+.login-form h2:where(:not(.fy-pg, .fy-pg *)) { font-size: 30px; }
+
+.login-foot:where(:not(.fy-pg, .fy-pg *)) { text-align: center; }
 
 /* ---------- Login de verdade (etapa 1) ---------- */
-.login-form-wrap { --prog-soft: var(--blue-soft); --prog-ink: var(--blue); --err-bg: var(--err-soft); --link: var(--blue); }
-.login-row { display: flex; justify-content: flex-end; margin-top: -8px; }
-.login-row a { font-size: 13.5px; font-weight: 500; }
-.auth-panel { display: grid; gap: 14px; }
-.auth-panel .auth-ico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); }
-.auth-panel h2 { font-size: 28px; }
-.auth-panel p { color: var(--mute); }
-.auth-panel p b { color: var(--fg); }
-.auth-panel .auth-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.auth-panel form { display: contents; }
-.login-form .muted.small a, .auth-panel .muted.small a { font-weight: 500; }
-.login-form .login-alert, .auth-panel .login-alert { margin: 0; align-items: center; }
-.login-alert .ico, .login-alert svg { flex: none; }
-.auth-panel .btn-primary { justify-self: start; }
+
+.login-form-wrap:where(:not(.fy-pg, .fy-pg *)) { --prog-soft: var(--blue-soft); --prog-ink: var(--blue); --err-bg: var(--err-soft); --link: var(--blue); }
+
+.login-row:where(:not(.fy-pg, .fy-pg *)) { display: flex; justify-content: flex-end; margin-top: -8px; }
+
+.login-row a:where(:not(.fy-pg, .fy-pg *)) { font-size: 13.5px; font-weight: 500; }
+
+.auth-panel:where(:not(.fy-pg, .fy-pg *)) { display: grid; gap: 14px; }
+
+.auth-panel .auth-ico:where(:not(.fy-pg, .fy-pg *)) { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); }
+
+.auth-panel h2:where(:not(.fy-pg, .fy-pg *)) { font-size: 28px; }
+
+.auth-panel p:where(:not(.fy-pg, .fy-pg *)) { color: var(--mute); }
+
+.auth-panel p b:where(:not(.fy-pg, .fy-pg *)) { color: var(--fg); }
+
+.auth-panel .auth-actions:where(:not(.fy-pg, .fy-pg *)) { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.auth-panel form:where(:not(.fy-pg, .fy-pg *)) { display: contents; }
+
+.login-form .muted.small a:where(:not(.fy-pg, .fy-pg *)), .auth-panel .muted.small a:where(:not(.fy-pg, .fy-pg *)) { font-weight: 500; }
+
+.login-form .login-alert:where(:not(.fy-pg, .fy-pg *)), .auth-panel .login-alert:where(:not(.fy-pg, .fy-pg *)) { margin: 0; align-items: center; }
+
+.login-alert .ico:where(:not(.fy-pg, .fy-pg *)), .login-alert svg:where(:not(.fy-pg, .fy-pg *)) { flex: none; }
+
+.auth-panel .btn-primary:where(:not(.fy-pg, .fy-pg *)) { justify-self: start; }
 
 /* CAPTCHA (Cloudflare Turnstile): a caixinha ocupa a largura do formulário. */
-.captcha { display: grid; gap: 6px; min-height: 65px; }
-.captcha > div:first-child { width: 100%; }
-.auth-actions form .captcha { margin-bottom: 10px; }
+
+.captcha:where(:not(.fy-pg, .fy-pg *)) { display: grid; gap: 6px; min-height: 65px; }
+
+.captcha > div:first-child:where(:not(.fy-pg, .fy-pg *)) { width: 100%; }
+
+.auth-actions form .captcha:where(:not(.fy-pg, .fy-pg *)) { margin-bottom: 10px; }
 
 /* ---------- Folyo 2.0 ---------- */
-.login-alert { margin: 0; }
-.login-form .seg { justify-self: start; }
-.login-back { justify-self: start; margin: 0 0 -6px; }
+
+.login-alert:where(:not(.fy-pg, .fy-pg *)) { margin: 0; }
+
+.login-form .seg:where(:not(.fy-pg, .fy-pg *)) { justify-self: start; }
+
+.login-back:where(:not(.fy-pg, .fy-pg *)) { justify-self: start; margin: 0 0 -6px; }
 
 /* ---------- Verificação em duas etapas (MFA) ---------- */
-.mfa-setup { display: grid; gap: 12px; justify-items: start; }
-.mfa-qr { width: 200px; height: 200px; border-radius: 14px; border: 1px solid var(--line); background: #fff; padding: 8px; }
-.mfa-manual { font-size: 13.5px; color: var(--mute); }
-.mfa-manual summary { cursor: pointer; font-weight: 500; color: var(--link); }
-.mfa-manual p { margin: 8px 0 6px; }
-.mfa-secret { display: block; padding: 10px 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--line); font-family: var(--font-jetbrains-mono, ui-monospace), ui-monospace, monospace; font-size: 13px; letter-spacing: .08em; overflow-wrap: anywhere; user-select: all; color: var(--fg); }
-.inp.mfa-code { font-family: var(--font-jetbrains-mono, ui-monospace), ui-monospace, monospace; font-size: 22px; letter-spacing: .3em; text-align: center; }
-.mfa-signout { display: flex; justify-content: center; margin-top: 4px; }
-.mfa-wrap { width: 100%; max-width: 380px; display: grid; gap: 14px; }
+
+.mfa-setup:where(:not(.fy-pg, .fy-pg *)) { display: grid; gap: 12px; justify-items: start; }
+
+.mfa-qr:where(:not(.fy-pg, .fy-pg *)) { width: 200px; height: 200px; border-radius: 14px; border: 1px solid var(--line); background: #fff; padding: 8px; }
+
+.mfa-manual:where(:not(.fy-pg, .fy-pg *)) { font-size: 13.5px; color: var(--mute); }
+
+.mfa-manual summary:where(:not(.fy-pg, .fy-pg *)) { cursor: pointer; font-weight: 500; color: var(--link); }
+
+.mfa-manual p:where(:not(.fy-pg, .fy-pg *)) { margin: 8px 0 6px; }
+
+.mfa-secret:where(:not(.fy-pg, .fy-pg *)) { display: block; padding: 10px 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--line); font-family: var(--font-jetbrains-mono, ui-monospace), ui-monospace, monospace; font-size: 13px; letter-spacing: .08em; overflow-wrap: anywhere; user-select: all; color: var(--fg); }
+
+.inp.mfa-code:where(:not(.fy-pg, .fy-pg *)) { font-family: var(--font-jetbrains-mono, ui-monospace), ui-monospace, monospace; font-size: 22px; letter-spacing: .3em; text-align: center; }
+
+.mfa-signout:where(:not(.fy-pg, .fy-pg *)) { display: flex; justify-content: center; margin-top: 4px; }
+
+.mfa-wrap:where(:not(.fy-pg, .fy-pg *)) { width: 100%; max-width: 380px; display: grid; gap: 14px; }

@@ -1,9 +1,9 @@
 import { Suspense } from 'react'
-import { redirectIfOnboarded, requireOnboarded } from '@/lib/data/user'
+import { requireOnboarded } from '@/lib/data/user'
 
 /**
- * Portões do primeiro acesso (rodam no servidor).
- * Não protegem dados (isso é papel da camada de dados e do RLS); só garantem
+ * Portão do primeiro acesso (roda no servidor). O do próprio primeiro acesso fica na página dele.
+ * Não protege dados (isso é papel da camada de dados e do RLS); só garante
  * que o aluno passe pelo primeiro acesso uma vez, e nunca mais.
  */
 export function RequireOnboarded() {
@@ -16,16 +16,4 @@ export function RequireOnboarded() {
 
 async function OnboardedCheck() {
   return await requireOnboarded()
-}
-
-export function RedirectIfOnboarded() {
-  return (
-    <Suspense fallback={null}>
-      <NotOnboardedCheck />
-    </Suspense>
-  )
-}
-
-async function NotOnboardedCheck() {
-  return await redirectIfOnboarded()
 }

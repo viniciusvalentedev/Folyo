@@ -417,8 +417,14 @@ function useActions(
       },
       toggleLesson: (lid: string) => {
         commit((s) => {
-          if (s.completed[lid]) delete s.completed[lid]
-          else s.completed[lid] = todayISO()
+          s.completedTime ??= {}
+          if (s.completed[lid]) {
+            delete s.completed[lid]
+            delete s.completedTime[lid]
+          } else {
+            s.completed[lid] = todayISO()
+            s.completedTime[lid] = new Date().toISOString()
+          }
         })
         syncLesson(lid)
       },
@@ -765,7 +771,8 @@ function useActions(
           s.user.interests = result.interests
           s.user.exploring = result.exploring
           if (!s.user.headline.trim()) s.user.headline = result.headline
-          s.goals = { primary: result.primary, secondary: [], text: result.text, skills: result.skills, wants: result.wants }
+          // O texto do objetivo ("Seu objetivo", no Início) é da pessoa: responder o primeiro acesso de novo não apaga.
+          s.goals = { ...s.goals, primary: result.primary, secondary: [], skills: result.skills, wants: result.wants }
         })
         return result
       },

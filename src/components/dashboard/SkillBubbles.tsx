@@ -27,13 +27,37 @@ const SPARE_TONES: Tone[] = [
   { edge: '#F07FE6', core: '#DD33CF', ink: '#0B0B12' },
 ]
 const OTHER_TONE: Tone = { edge: '#5E5C73', core: '#3A3950', ink: '#FFFFFF' }
+
+/** Visual novo ("céu claro" do protótipo da Gigi): miolo um pouco mais forte, borda clara, texto escuro. */
+const SKY_TONES: Record<string, [string, string]> = {
+  Comunicação: ['#0A72B9', '#EDF0F3'],
+  Marketing: ['#8CC8F5', '#DCEFFF'],
+  Organização: ['#8CC8F5', '#EDF0F3'],
+  Estratégia: ['#B9D4F0', '#D5DCE3'],
+  Design: ['#2C93D6', '#E3F4EC'],
+  Autoconhecimento: ['#CFE4F7', '#EAF5FF'],
+  Criatividade: ['#D6DCB0', '#FFFFFF'],
+  Vendas: ['#2C93D6', '#E3F4EC'],
+  Carreira: ['#8CC8F5', '#F0F2F5'],
+}
+const SKY_SPARE: [string, string][] = [
+  ['#8CC8F5', '#EDF0F3'],
+  ['#8CC8F5', '#DCEFFF'],
+  ['#0A72B9', '#EDF0F3'],
+]
+const SKY_INK = '#131313'
 const MAX_BUBBLES = 8
 
 type MixItem = SkillMix['items'][number]
 type Bubble = MixItem & { key: string; tone: Tone; other?: boolean; members?: MixItem[] }
 type Circle = { x: number; y: number; r: number }
 
-function toneOf(name: string, index: number): Tone {
+function toneOf(name: string, index: number, sky?: boolean): Tone {
+  if (sky) {
+    const key = Object.keys(SKY_TONES).find((k) => sameText(k, name))
+    const [core, edge] = key ? SKY_TONES[key] : SKY_SPARE[index % SKY_SPARE.length]
+    return { core, edge, ink: SKY_INK }
+  }
   const known = Object.keys(SKILL_TONES).find((k) => sameText(k, name))
   return known ? SKILL_TONES[known] : SPARE_TONES[index % SPARE_TONES.length]
 }
@@ -42,10 +66,10 @@ const oneDecimal = (n: number) => (Math.round(n * 10) / 10).toString().replace('
 const lessonsText = (n: number) => (Math.abs(n - Math.round(n)) < 0.05 ? plural(Math.round(n), 'aula', 'aulas') : `${oneDecimal(n)} aulas`)
 
 /** As skills com mais aulas viram bolhas; as demais entram juntas em "Outras skills". */
-function toBubbles(mix: SkillMix): Bubble[] {
+function toBubbles(mix: SkillMix, sky?: boolean): Bubble[] {
   const items = mix.items
   const shown = items.length > MAX_BUBBLES ? MAX_BUBBLES - 1 : items.length
-  const bubbles: Bubble[] = items.slice(0, shown).map((item, i) => ({ ...item, key: item.name, tone: toneOf(item.name, i) }))
+  const bubbles: Bubble[] = items.slice(0, shown).map((item, i) => ({ ...item, key: item.name, tone: toneOf(item.name, i, sky) }))
   if (items.length > shown) {
     const rest = items.slice(shown)
     bubbles.push({
@@ -53,7 +77,7 @@ function toBubbles(mix: SkillMix): Bubble[] {
       name: 'Outras skills',
       other: true,
       members: rest,
-      tone: OTHER_TONE,
+      tone: sky ? toneOf('', shown, true) : OTHER_TONE,
       value: rest.reduce((sum, i) => sum + i.value, 0),
       pct: rest.reduce((sum, i) => sum + i.pct, 0),
       share: rest.reduce((sum, i) => sum + i.share, 0),
@@ -132,16 +156,17 @@ const SPECKS: [number, number][] = [
  * Gráfico de bolhas das skills: cada bolha é uma skill e o tamanho mostra quanto das
  * aulas concluídas pertence a ela. As bolhas flutuam só para dar vida (o tamanho não muda).
  */
-export function SkillBubbles({ compact }: { compact?: boolean }) {
+export function SkillBubbles({ compact, variant }: { compact?: boolean; variant?: 'ceu' }) {
   const { d } = useApp()
   const router = useRouter()
   const mix = d.skillMix
-  const bubbles = useMemo(() => toBubbles(mix), [mix])
+  const sky = variant === 'ceu'
+  const bubbles = useMemo(() => toBubbles(mix, sky), [mix, sky])
   const [stage, setStage] = useState<HTMLDivElement | null>(null)
   const width = useWidth(stage)
   const narrow = width > 0 && width < 520
   const height = width
-    ? Math.round(narrow ? Math.min(width * 1.02, 400) : compact ? Math.max(320, Math.min(width * 0.72, 400)) : Math.max(340, Math.min(width * 0.42, 460)))
+    ? Math.round(narrow ? Math.min(width * 1.02, 400) : compact || sky ? Math.max(320, Math.min(width * 0.72, 400)) : Math.max(340, Math.min(width * 0.42, 460)))
     : 0
   // Proporção em quartos: o encaixe das bolhas só refaz quando ela muda de verdade.
   const aspectKey = Math.round((width && height ? width / height : 2) * 4)
@@ -364,11 +389,13 @@ export function SkillBubbles({ compact }: { compact?: boolean }) {
         </div>
         <div>
           <b>Suas skills começam a aparecer com a primeira aula concluída.</b>
-          <p className="muted">Cada skill vira uma bolha, e o tamanho mostra quantas aulas você já concluiu nela.</p>
-          <button type="button" className="btn btn-quiet-dark btn-sm" onClick={() => router.push('/cursos')}>
-            <Icon name="Compass" size={16} />
-            <span>Explorar cursos</span>
-          </button>
+          <p className={sky ? undefined : 'muted'}>Cada skill vira uma bolha, e o tamanho mostra quantas aulas você já concluiu nela.</p>
+          {!sky && (
+            <button type="button" className="btn btn-quiet-dark btn-sm" onClick={() => router.push('/cursos')}>
+              <Icon name="Compass" size={16} />
+              <span>Explorar cursos</span>
+            </button>
+          )}
         </div>
       </div>
     )
@@ -466,9 +493,10 @@ export function SkillBubbles({ compact }: { compact?: boolean }) {
             >
               {showPct && (
                 <span className="sbl-label">
-                  <b style={{ fontSize: Math.max(14, Math.min(34, c.r * 0.34)) }}>{b.pct}%</b>
+                  {/* No visual novo, número e aulas ficam num <span> (peso 600), como no protótipo. */}
+                  <b style={{ fontSize: Math.max(14, Math.min(34, c.r * 0.34)) }}>{sky ? <span>{b.pct}</span> : b.pct}%</b>
                   {showName && <span style={{ fontSize: Math.max(11.5, Math.min(15, c.r * 0.15)) }}>{b.name}</span>}
-                  {showName && <small style={{ fontSize: Math.max(10.5, Math.min(12.5, c.r * 0.12)) }}>{lessonsText(b.value)}</small>}
+                  {showName && <small style={{ fontSize: Math.max(10.5, Math.min(12.5, c.r * 0.12)) }}>{sky ? <span>{lessonsText(b.value)}</span> : lessonsText(b.value)}</small>}
                 </span>
               )}
             </button>
@@ -491,7 +519,9 @@ export function SkillBubbles({ compact }: { compact?: boolean }) {
             )}
           </>
         ) : (
-          <span className="sbl-hint">Passe o cursor ou toque numa bolha para ver de quais cursos vêm as aulas. No computador, você também pode segurar e arrastar.</span>
+          <span className="sbl-hint">
+            Passe o cursor ou toque numa bolha para ver de quais cursos vêm as aulas.{sky ? '' : ' No computador, você também pode segurar e arrastar.'}
+          </span>
         )}
       </div>
 
@@ -517,10 +547,10 @@ export function SkillBubbles({ compact }: { compact?: boolean }) {
       </ul>
 
       <p className="sbl-note">
-        <Icon name="Info" size={14} />
+        {!sky && <Icon name="Info" size={14} />}
         <span>
           O tamanho de cada bolha mostra a parte das suas {plural(mix.counted, 'aula concluída', 'aulas concluídas')} em cada skill. Não é nota nem nível de domínio. As
-          bolhas se movem e reagem ao cursor só para dar vida ao gráfico: o tamanho não muda.
+          bolhas se movem {sky ? 'só' : 'e reagem ao cursor só'} para dar vida ao gráfico: o tamanho não muda.
           {mix.uncounted ? ` ${plural(mix.uncounted, 'aula', 'aulas')} de cursos sem skill cadastrada não ${mix.uncounted === 1 ? 'entra' : 'entram'}.` : ''}
         </span>
       </p>

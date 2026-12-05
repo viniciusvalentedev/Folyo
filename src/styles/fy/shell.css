@@ -1,0 +1,61 @@
+/* Topo da área logada no visual novo (logo, menu em pílula, botão sol/lua, menu da conta).
+   Copiado do protótipo (as regras se repetiam em cada página) e restrito a .fy-shell.
+   A barra de baixo do celular (.fbar) está em tema.css. */
+.fy-shell .pgtop{max-width:1360px;margin:0 auto;padding:18px clamp(14px,3vw,40px) 0}
+.fy-shell .estreita .pgtop{max-width:1320px}
+.fy-shell .top{position:relative;z-index:80;display:flex;align-items:center;gap:14px;margin-bottom:clamp(22px,4vw,40px)}
+.fy-shell .inicio .top{margin-bottom:clamp(22px,4vw,44px)}
+.fy-shell .compacta .top{margin-bottom:18px}
+.fy-shell .top .marca{display:inline-flex;align-items:center;flex:none;border-radius:10px}
+.fy-shell .top .marca:focus-visible{outline:3px solid #0A72B9;outline-offset:4px}
+.fy-shell .top .logo{display:block;height:34px;width:auto}
+.fy-shell .inicio .top .logo{height:36px}
+.fy-shell .caps{position:relative;display:flex;gap:2px;padding:5px;border-radius:999px;background:var(--smalt,#131313);margin:0 auto;box-shadow:0 14px 30px -18px rgba(var(--sombra-rgb,19,19,19),.7)}
+.fy-shell .caps .ind{position:absolute;top:5px;bottom:5px;left:0;width:0;border-radius:999px;background:#0A72B9;transition:transform .55s cubic-bezier(.7,0,.2,1),width .55s cubic-bezier(.7,0,.2,1);opacity:0}
+.fy-shell .caps.pronta .ind{opacity:1}
+.fy-shell .tb{all:unset;position:relative;z-index:1;cursor:pointer;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;color:#fff;transition:color .4s}
+.fy-shell .tb.on{color:#FFFFFF;background:#0A72B9}
+.fy-shell .caps.pronta .tb.on{background:transparent}
+.fy-shell .tb:not(.on):hover{color:#0A72B9}
+.fy-shell .caps.pronta .tb.sob:not(.on){color:#FFFFFF}
+.fy-shell .tb:focus-visible, .fy-shell .me:focus-visible{outline:3px solid #0A72B9;outline-offset:2px}
+.fy-shell .acoes{display:flex;align-items:center;gap:10px;flex:none}
+.fy-shell .acoes:empty{display:none}
+.fy-shell .acoes .pill{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;background:var(--sup,#fff);transition:background .3s,color .3s,transform .3s}
+.fy-shell .acoes .pill:hover{background:var(--smalt,#131313);color:#fff}
+.fy-shell .acoes .pill:active{transform:scale(.96)}
+.fy-shell .acoes .pill:focus-visible{outline:3px solid #0A72B9;outline-offset:2px}
+.fy-shell .lado{display:flex;align-items:center;gap:10px;flex:none}
+.fy-shell .tema-tg{background:transparent;box-shadow:none;backdrop-filter:none;transition:none}
+@media (max-width:1240px){
+  .fy-shell .caps .tb{padding:9px 11px;font-size:13px}
+}
+@media (max-width:1100px){
+  .fy-shell .top{justify-content:space-between}
+}
+@media (max-width:900px){
+  .fy-shell .caps{display:none}
+  .fy-shell .top .acoes .pill span{display:none}
+}
+.fy-shell .conta{position:relative;flex:none}
+.fy-shell .conta .me{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;overflow:hidden;font:800 19px var(--font-bricolage),sans-serif;color:#FFFFFF;background:#085B94;transition:box-shadow .2s,transform .2s}
+.fy-shell .conta .me:hover{transform:scale(1.04)}
+.fy-shell .conta .me[aria-expanded="true"]{box-shadow:0 0 0 3px var(--papel,#F4F4F4),0 0 0 6px #0A72B9}
+.fy-shell .conta-m{position:absolute;right:0;top:calc(100% + 10px);z-index:71;width:min(300px,calc(100vw - 24px));padding:8px;border-radius:20px;background:var(--sup,#fff);color:var(--ink,#131313);box-shadow:0 24px 50px -20px rgba(var(--sombra-rgb,19,19,19),.45),0 0 0 1px rgba(var(--linha-rgb,19,19,19),.08);transform-origin:calc(100% - 24px) 0;animation:shell-cm-abre .28s cubic-bezier(.2,.8,.2,1.1) both}
+@keyframes shell-cm-abre{from{opacity:0;transform:translateY(-6px) scale(.96)}}
+.fy-shell .cm-h{display:flex;align-items:center;gap:12px;padding:10px 10px 12px;border-bottom:1px solid rgba(var(--linha-rgb,19,19,19),.1);margin-bottom:6px}
+.fy-shell .cm-av{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#085B94;color:#FFFFFF;font:800 16px var(--font-bricolage),sans-serif;flex:none}
+.fy-shell .cm-h b{display:block;font-size:15px}
+.fy-shell .cm-h small{display:block;font-size:13px;opacity:.72;overflow-wrap:anywhere}
+.fy-shell .cm-i{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600;text-decoration:none;color:inherit}
+.fy-shell .cm-i:hover, .fy-shell .cm-i:focus-visible{background:rgba(var(--linha-rgb,19,19,19),.07)}
+.fy-shell .cm-sep{height:1px;margin:6px 4px;background:rgba(var(--linha-rgb,19,19,19),.1)}
+.fy-shell .cm-form{display:contents}
+.fy-shell .ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){
+  .fy-shell .conta-m{animation:none}
+  .fy-shell .caps .ind{transition:none}
+}
+.fy-shell .pular{position:absolute;left:12px;top:-60px;z-index:200;padding:12px 18px;border-radius:999px;background:var(--smalt,#131313);color:#fff;font-weight:700;text-decoration:none}
+.fy-shell .pular:focus{top:12px}
+.fy-shell .funnel .pgtop{font-family:var(--font-funnel-sans),system-ui,sans-serif}

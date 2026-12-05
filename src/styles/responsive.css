@@ -2,114 +2,163 @@
    Extraído do protótipo da Folyo (artefato da Gigi). */
 
 /* ---------- Responsivo ---------- */
+
 @media (min-width: 900px) {
-  .page { padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); }
-  .course-hero-in, .course-body, .public-hero-in, .public-main { padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); }
-  
+
+.page:where(:not(.fy-pg, .fy-pg *)) { padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); }
+
+.course-hero-in:where(:not(.fy-pg, .fy-pg *)), .course-body:where(:not(.fy-pg, .fy-pg *)), .public-hero-in:where(:not(.fy-pg, .fy-pg *)), .public-main:where(:not(.fy-pg, .fy-pg *)) { padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); }
+
 }
+
 @media (max-width: 1180px) {
-  .resume-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  
-  
-  
+
+.resume-split:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
 }
+
 @media (max-width: 1080px) {
-  .class-grid { grid-template-columns: minmax(0, 1fr); }
-  .class-side { position: static; max-height: none; }
-  .classroom.focus .class-side { display: none; }
-  .course-cols, .profile-cols { grid-template-columns: minmax(0, 1fr); }
-  .course-side { position: static; }
-  .prog-grid { grid-template-columns: minmax(0, 1fr); }
-  .span-2, .span-3 { grid-column: auto; }
-  
+
+.class-grid:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: minmax(0, 1fr); }
+
+.class-side:where(:not(.fy-pg, .fy-pg *)) { position: static; max-height: none; }
+
+.classroom.focus .class-side:where(:not(.fy-pg, .fy-pg *)) { display: none; }
+
+.course-cols:where(:not(.fy-pg, .fy-pg *)), .profile-cols:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: minmax(0, 1fr); }
+
+.course-side:where(:not(.fy-pg, .fy-pg *)) { position: static; }
+
+.prog-grid:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: minmax(0, 1fr); }
+
+.span-2:where(:not(.fy-pg, .fy-pg *)), .span-3:where(:not(.fy-pg, .fy-pg *)) { grid-column: auto; }
+
 }
+
 @media (max-width: 900px) {
-  .app, .app.in-class { grid-template-columns: minmax(0, 1fr); }
-  .app > .sidebar { display: none; }
-  .only-mobile { display: inline-flex !important; }
-  .hide-mobile { display: none !important; }
-  .topbar { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); gap: 8px; }
-  .topbar .brand { padding: 0; }
-  .topbar .gsearch { max-width: none; }
-  .topbar .gsearch input::placeholder { color: transparent; }
-  .page.surface-paper { border-radius: 0; }
-  .page { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-  .mobilenav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; background: rgba(11,11,18,.96); backdrop-filter: blur(10px); border-top: 1px solid rgba(255,255,255,.08); padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
-  .mobilenav a, .mobilenav button { display: grid; justify-items: center; gap: 3px; padding: 6px 0; border: 0; background: none; color: #8D8BA3; font-size: 11px; font-weight: 500; }
-  .mobilenav a:hover { text-decoration: none; }
-  .mobilenav a.on { color: #fff; }
-  .mobilenav a.on .ico { color: var(--magenta); }
-  .toasts { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: auto; }
-  .class-mobile-top { display: block !important; }
-  .class-mobile-top .topbar { display: flex; }
-  
-  .stat:nth-child(4) { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); }
-  .stat:nth-child(5) { border-top: 1px solid var(--line); }
-  
-  
-  .feature, .cert-card, .case { grid-template-columns: minmax(0, 1fr); }
-  
-  .resume-split { grid-template-columns: minmax(0, 1fr); }
-  .resume-split.view-editar .resume-preview-wrap { display: none; }
-  .resume-split.view-ver .resume-editor { display: none; }
-  .resume-preview-wrap { position: static; padding: 12px; }
-  .settings-grid { grid-template-columns: minmax(0, 1fr); }
-  .settings-nav { position: static; display: flex; overflow-x: auto; gap: 4px; }
-  .settings-nav button { white-space: nowrap; }
-  .login { grid-template-columns: minmax(0, 1fr); }
-  .login-art { min-height: 46vh; }
-  .ph-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ph-strip div { padding: 16px 24px; }
-  .ph-strip div:nth-child(3) { border-left: 0; }
-  .ph-strip div:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.16); }
-  .profile-hero-in { padding: 28px 24px; }
-  
-  .public-two { grid-template-columns: minmax(0, 1fr); }
-  
-  
-  
-  .course-hero-grid { grid-template-columns: minmax(0, 1fr); }
-  .course-hero-side { justify-items: start; grid-template-columns: auto 1fr; align-items: center; text-align: left; }
+
+.app:where(:not(.fy-pg, .fy-pg *)), .app.in-class:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: minmax(0, 1fr); }
+
+.app > .sidebar:where(:not(.fy-pg, .fy-pg *)) { display: none; }
+
+.only-mobile:where(:not(.fy-pg, .fy-pg *)) { display: inline-flex !important; }
+
+.hide-mobile:where(:not(.fy-pg, .fy-pg *)) { display: none !important; }
+
+.topbar:where(:not(.fy-pg, .fy-pg *)) { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); gap: 8px; }
+
+.topbar .brand:where(:not(.fy-pg, .fy-pg *)) { padding: 0; }
+
+.topbar .gsearch:where(:not(.fy-pg, .fy-pg *)) { max-width: none; }
+
+.topbar .gsearch input:where(:not(.fy-pg, .fy-pg *))::placeholder { color: transparent; }
+
+.page.surface-paper:where(:not(.fy-pg, .fy-pg *)) { border-radius: 0; }
+
+.page:where(:not(.fy-pg, .fy-pg *)) { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+.mobilenav:where(:not(.fy-pg, .fy-pg *)) { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; background: rgba(11,11,18,.96); backdrop-filter: blur(10px); border-top: 1px solid rgba(255,255,255,.08); padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+
+.mobilenav a:where(:not(.fy-pg, .fy-pg *)), .mobilenav button:where(:not(.fy-pg, .fy-pg *)) { display: grid; justify-items: center; gap: 3px; padding: 6px 0; border: 0; background: none; color: #8D8BA3; font-size: 11px; font-weight: 500; }
+
+.mobilenav a:hover:where(:not(.fy-pg, .fy-pg *)) { text-decoration: none; }
+
+.mobilenav a.on:where(:not(.fy-pg, .fy-pg *)) { color: #fff; }
+
+.mobilenav a.on .ico:where(:not(.fy-pg, .fy-pg *)) { color: var(--magenta); }
+
+.toasts:where(:not(.fy-pg, .fy-pg *)) { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: auto; }
+
+.class-mobile-top:where(:not(.fy-pg, .fy-pg *)) { display: block !important; }
+
+.class-mobile-top .topbar:where(:not(.fy-pg, .fy-pg *)) { display: flex; }
+
+.stat:nth-child(4):where(:not(.fy-pg, .fy-pg *)) { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); }
+
+.stat:nth-child(5):where(:not(.fy-pg, .fy-pg *)) { border-top: 1px solid var(--line); }
+
+.feature:where(:not(.fy-pg, .fy-pg *)), .cert-card:where(:not(.fy-pg, .fy-pg *)), .case:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: minmax(0, 1fr); }
+
+.resume-split:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: minmax(0, 1fr); }
+
+.resume-split.view-editar .resume-preview-wrap:where(:not(.fy-pg, .fy-pg *)) { display: none; }
+
+.resume-split.view-ver .resume-editor:where(:not(.fy-pg, .fy-pg *)) { display: none; }
+
+.resume-preview-wrap:where(:not(.fy-pg, .fy-pg *)) { position: static; padding: 12px; }
+
+.settings-grid:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: minmax(0, 1fr); }
+
+.settings-nav:where(:not(.fy-pg, .fy-pg *)) { position: static; display: flex; overflow-x: auto; gap: 4px; }
+
+.settings-nav button:where(:not(.fy-pg, .fy-pg *)) { white-space: nowrap; }
+
+.login:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: minmax(0, 1fr); }
+
+.login-art:where(:not(.fy-pg, .fy-pg *)) { min-height: 46vh; }
+
+.ph-strip:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.ph-strip div:where(:not(.fy-pg, .fy-pg *)) { padding: 16px 24px; }
+
+.ph-strip div:nth-child(3):where(:not(.fy-pg, .fy-pg *)) { border-left: 0; }
+
+.ph-strip div:nth-child(n/**/+3):where(:not(.fy-pg, .fy-pg *)) { border-top: 1px solid rgba(255,255,255,.16); }
+
+.profile-hero-in:where(:not(.fy-pg, .fy-pg *)) { padding: 28px 24px; }
+
+.public-two:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: minmax(0, 1fr); }
+
+.course-hero-grid:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: minmax(0, 1fr); }
+
+.course-hero-side:where(:not(.fy-pg, .fy-pg *)) { justify-items: start; grid-template-columns: auto 1fr; align-items: center; text-align: left; }
+
 }
+
 @media (max-width: 640px) {
-  .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
-  
-  .stat { padding: 16px 12px 16px 0 !important; border-left: 0 !important; }
-  .stat:nth-child(even) { padding-left: 14px !important; border-left: 1px solid var(--line) !important; }
-  .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
-  
-  
-  .outcomes, .grid-form { grid-template-columns: minmax(0, 1fr); }
-  .feature-body { padding: 24px; }
-  .feature-meta { grid-template-columns: 1fr 1fr; }
-  .feature-meta div:last-child { grid-column: 1 / -1; }
-  
-  
-  
-  .course-bars li { grid-template-columns: minmax(0, 1fr) 48px; }
-  .course-bars .cb-track { grid-column: 1 / -1; grid-row: 2; }
-  .timeline::before { left: 13px; }
-  .timeline li { grid-template-columns: 40px minmax(0, 1fr); row-gap: 0; }
-  .timeline time { grid-column: 2; grid-row: 1; font-size: 11.5px; }
-  .timeline .tl-dot { grid-column: 1; grid-row: 1 / span 2; margin-left: 0; }
-  .timeline a { grid-column: 2; }
-  .class-top-prog { display: none; }
-  .class-actions { width: 100%; }
-  .class-actions .btn { flex: 1; }
-  
-  
-  .module-n { display: none; }
-  
-  
-  .cert-card { padding: 16px; gap: 18px; }
-  .pagehead-actions { width: 100%; }
-  
-  
-  .lang-list li { flex-wrap: wrap; }
-  
-  
-  
-  
-  
-  
+
+.grid-2:where(:not(.fy-pg, .fy-pg *)), .grid-3:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: minmax(0, 1fr); }
+
+.stat:where(:not(.fy-pg, .fy-pg *)) { padding: 16px 12px 16px 0 !important; border-left: 0 !important; }
+
+.stat:nth-child(even):where(:not(.fy-pg, .fy-pg *)) { padding-left: 14px !important; border-left: 1px solid var(--line) !important; }
+
+.stat:nth-child(n/**/+3):where(:not(.fy-pg, .fy-pg *)) { border-top: 1px solid var(--line); }
+
+.outcomes:where(:not(.fy-pg, .fy-pg *)), .grid-form:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: minmax(0, 1fr); }
+
+.feature-body:where(:not(.fy-pg, .fy-pg *)) { padding: 24px; }
+
+.feature-meta:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: 1fr 1fr; }
+
+.feature-meta div:last-child:where(:not(.fy-pg, .fy-pg *)) { grid-column: 1 / -1; }
+
+.course-bars li:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: minmax(0, 1fr) 48px; }
+
+.course-bars .cb-track:where(:not(.fy-pg, .fy-pg *)) { grid-column: 1 / -1; grid-row: 2; }
+
+.timeline:where(:not(.fy-pg, .fy-pg *))::before { left: 13px; }
+
+.timeline li:where(:not(.fy-pg, .fy-pg *)) { grid-template-columns: 40px minmax(0, 1fr); row-gap: 0; }
+
+.timeline time:where(:not(.fy-pg, .fy-pg *)) { grid-column: 2; grid-row: 1; font-size: 11.5px; }
+
+.timeline .tl-dot:where(:not(.fy-pg, .fy-pg *)) { grid-column: 1; grid-row: 1 / span 2; margin-left: 0; }
+
+.timeline a:where(:not(.fy-pg, .fy-pg *)) { grid-column: 2; }
+
+.class-top-prog:where(:not(.fy-pg, .fy-pg *)) { display: none; }
+
+.class-actions:where(:not(.fy-pg, .fy-pg *)) { width: 100%; }
+
+.class-actions .btn:where(:not(.fy-pg, .fy-pg *)) { flex: 1; }
+
+.module-n:where(:not(.fy-pg, .fy-pg *)) { display: none; }
+
+.cert-card:where(:not(.fy-pg, .fy-pg *)) { padding: 16px; gap: 18px; }
+
+.pagehead-actions:where(:not(.fy-pg, .fy-pg *)) { width: 100%; }
+
+.lang-list li:where(:not(.fy-pg, .fy-pg *)) { flex-wrap: wrap; }
+
 }

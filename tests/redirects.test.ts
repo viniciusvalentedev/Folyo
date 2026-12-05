@@ -42,7 +42,7 @@ describe('safeNext (open redirect)', () => {
 
 describe('páginas públicas', () => {
   it('páginas de login e textos legais são públicos', () => {
-    for (const p of ['/', '/entrar', '/esqueci-senha', '/auth/confirmar', '/privacidade', '/termos']) {
+    for (const p of ['/', '/entrar', '/esqueci-senha', '/auth/confirmar', '/privacidade', '/termos', '/quem-esta-por-tras']) {
       expect(isPublicPath(p)).toBe(true)
     }
   })

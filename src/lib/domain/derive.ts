@@ -358,7 +358,7 @@ const STOP_WORDS = new Set([
   'minhas', 'ser',
 ])
 
-function significantWords(text: string) {
+export function significantWords(text: string) {
   return [
     ...new Set(
       normalize(text)

@@ -163,9 +163,13 @@ export function stateFromRows(rows: StudentRows, catalog: Catalog): UserState {
   const joined = brDate(profile.created_at)
 
   const completed: UserState['completed'] = {}
+  const completedTime: Record<string, string> = {}
   for (const r of rows.completions) {
     const found = findLesson(catalog, r.lesson_id)
-    if (found && found.course.id === r.course_id) completed[r.lesson_id] = brDate(r.completed_at)
+    if (!found || found.course.id !== r.course_id) continue
+    completed[r.lesson_id] = brDate(r.completed_at)
+    const at = new Date(r.completed_at)
+    if (!Number.isNaN(at.getTime())) completedTime[r.lesson_id] = at.toISOString()
   }
 
   const started: UserState['started'] = {}
@@ -247,6 +251,7 @@ export function stateFromRows(rows: StudentRows, catalog: Catalog): UserState {
     },
     publicSlug: profile.slug ?? '',
     completed,
+    completedTime,
     lastLesson,
     started,
     favorites,

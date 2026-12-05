@@ -3,8 +3,11 @@
  * (Arquivo sem dependências: usado pelo proxy, pelas ações e pelas páginas.)
  */
 
-/** Páginas que qualquer pessoa pode abrir sem login ('/u' = perfis públicos, /u/<endereço>, e '/api/u' = os PDFs deles; o banco decide quais existem). */
-const PUBLIC_PATHS = ['/entrar', '/esqueci-senha', '/auth/confirmar', '/privacidade', '/termos', '/u', '/api/u']
+/**
+ * Páginas que qualquer pessoa pode abrir sem login ('/u' = perfis públicos, /u/<endereço>, e '/api/u' = os PDFs deles; o banco
+ * decide quais existem). '/quem-esta-por-tras' = a carta da fundadora (link do rodapé da landing).
+ */
+const PUBLIC_PATHS = ['/entrar', '/esqueci-senha', '/auth/confirmar', '/privacidade', '/termos', '/quem-esta-por-tras', '/u', '/api/u']
 
 /** Páginas que não fazem sentido para quem já está logado. */
 const GUEST_ONLY_PATHS = ['/entrar', '/esqueci-senha']

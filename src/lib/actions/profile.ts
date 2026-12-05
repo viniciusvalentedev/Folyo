@@ -40,7 +40,6 @@ export async function completeOnboardingAction(input: unknown): Promise<ActionRe
       goals_skills: result.skills,
       goal_primary: result.primary,
       goals_secondary: [],
-      goals_text: result.text,
       onboarded: true,
     },
     'profiles.onboarding',
@@ -57,6 +56,14 @@ export async function completeOnboardingAction(input: unknown): Promise<ActionRe
     .eq('headline', '')
   if (error) console.error('Falha ao salvar a frase do perfil', { code: error.code })
   return OK
+}
+
+/**
+ * "Pular por agora" no primeiro acesso: só marca que a pessoa já passou por ele (sem respostas).
+ * Ela pode responder depois em "Editar respostas" (Início ou Perfil).
+ */
+export async function skipOnboardingAction(): Promise<ActionResult> {
+  return updateOwnProfile({ onboarded: true }, 'profiles.onboarding_skip')
 }
 
 /** Objetivos: trilha principal e acompanhadas, texto, skills desejadas e metas. Só o que mudou. */

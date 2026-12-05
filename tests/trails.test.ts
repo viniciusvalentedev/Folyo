@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest'
 import { trailSchema } from '@/lib/admin/catalog-schema'
 import { trailsFromRows } from '@/lib/domain/catalog-rows'
 import { trailWithCourses } from '@/lib/domain/derive'
-import { chooseableTrails, computeOnboarding, DEFAULT_TRAILS, findTrail, type Trail } from '@/lib/trails'
-import { goalsPatchSchema } from '@/lib/validation'
+import { AREAS, chooseableTrails, computeOnboarding, DEFAULT_TRAILS, findTrail, WANTS, type Trail } from '@/lib/trails'
+import { goalsPatchSchema, onboardingSchema } from '@/lib/validation'
 import type { Catalog, Course } from '@/lib/types'
 
 const course = (id: string, skills: string[], extra: Partial<Course> = {}) =>
@@ -79,7 +79,21 @@ describe('trilhas: escolha e primeiro acesso', () => {
   test('o primeiro acesso sugere a trilha da área escolhida', () => {
     const r = computeOnboarding({ stage: 'faculdade', areas: ['marketing'], wants: [] }, DEFAULT_TRAILS)!
     expect(r.primary).toBe('marketing')
-    expect(r.text).toBe('Construir carreira em Marketing')
+    expect(r.interests).toEqual(['Marketing'])
+  })
+
+  test('o primeiro acesso não escreve o texto do objetivo (ele é da pessoa, no Início)', () => {
+    const r = computeOnboarding({ stage: 'trabalho', areas: ['criatividade'], wants: ['crescer'] }, DEFAULT_TRAILS)!
+    expect(r).not.toHaveProperty('text')
+    expect(r.headline).toBe('Profissional em crescimento')
+    expect(r.skills).toEqual(['Criatividade', 'Carreira'])
+  })
+
+  test('primeiro acesso respeita os limites do banco: até 6 objetivos e 15 interesses', () => {
+    const wants = WANTS.filter((w) => !w.legacy).map((w) => w.id)
+    expect(onboardingSchema.safeParse({ stage: 'faculdade', areas: [], wants: wants.slice(0, 6) }).success).toBe(true)
+    expect(onboardingSchema.safeParse({ stage: 'faculdade', areas: [], wants: wants.slice(0, 7) }).success).toBe(false)
+    expect(onboardingSchema.safeParse({ stage: 'faculdade', areas: AREAS.slice(0, 16).map((a) => a.id), wants: [] }).success).toBe(false)
   })
 
   test('trilha excluída ou desativada não é sugerida: vale a próxima ou nenhuma', () => {

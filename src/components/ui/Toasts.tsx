@@ -1,27 +1,25 @@
 'use client'
 
 import { useApp } from '@/components/providers/AppState'
-import { IconButton } from './Button'
-import { Icon } from './Icon'
 
-/** Avisos rápidos no canto da tela ("Salvo nos favoritos." etc.). */
+/**
+ * Avisos rápidos ("Objetivo salvo." etc.) no visual novo: uma pílula escura no pé da tela, como no
+ * protótipo da Gigi. Somem sozinhos; quando há uma ação (ex.: "Desfazer"), ela aparece como link.
+ */
 export function Toasts() {
   const { toasts, dismissToast } = useApp()
   return (
-    <div className="toasts" aria-live="polite" role="status">
+    <div className="fy-toasts" aria-live="polite" role="status">
       {toasts.map((t) => (
-        <div key={t.id} className={'toast toast-' + t.kind}>
-          <span className="toast-dot">
-            <Icon name={t.kind === 'err' ? 'CircleAlert' : t.kind === 'info' ? 'Info' : 'Check'} size={15} />
+        <div key={t.id} className={'fy-toast' + (t.kind === 'err' ? ' err' : '')}>
+          <span>
+            {t.title && <b>{t.title} </b>}
+            {t.text}
           </span>
-          <div className="toast-text">
-            {t.title && <b>{t.title}</b>}
-            <span>{t.text}</span>
-          </div>
           {t.actionLabel && t.onAction && (
             <button
               type="button"
-              className="toast-act"
+              className="lnk"
               onClick={() => {
                 t.onAction?.()
                 dismissToast(t.id)
@@ -30,7 +28,6 @@ export function Toasts() {
               {t.actionLabel}
             </button>
           )}
-          <IconButton icon="X" label="Fechar aviso" size={14} onClick={() => dismissToast(t.id)} />
         </div>
       ))}
     </div>

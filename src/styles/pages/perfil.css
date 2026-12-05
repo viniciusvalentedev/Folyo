@@ -2,37 +2,67 @@
    Extraído do protótipo da Folyo (artefato da Gigi). */
 
 /* ---------- Perfil ---------- */
-.profile-page { padding-top: 24px; }
-.profile-page > * + * { margin-top: 28px; }
-.profile-hero { background: var(--blue); color: #fff; border-radius: 28px; overflow: hidden; position: relative; isolation: isolate; }
-.profile-hero::after { content: ""; position: absolute; width: 380px; height: 534px; right: -40px; top: -200px; transform: rotate(-8deg); background: currentColor; color: rgba(255,255,255,.06); -webkit-mask: var(--mark-mask) center / contain no-repeat; mask: var(--mark-mask) center / contain no-repeat; z-index: -1; pointer-events: none; }
-.profile-hero-in { display: flex; gap: 28px; align-items: center; padding: 36px 40px 30px; flex-wrap: wrap; }
-.ph-text { flex: 1 1 300px; min-width: 0; display: grid; gap: 6px; }
-.ph-text h1 { color: #fff; }
-.ph-headline { font-size: 17px; color: rgba(255,255,255,.88); }
-.ph-meta { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: rgba(255,255,255,.72); margin-top: 4px; }
-.ph-meta span { display: inline-flex; gap: 6px; align-items: center; }
-.ph-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.ph-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgba(255,255,255,.16); }
-.ph-strip div { padding: 18px 40px; display: grid; gap: 2px; }
-.ph-strip div + div { border-left: 1px solid rgba(255,255,255,.16); }
-.ph-strip b { font: 600 28px/1.1 var(--f-display); }
-.ph-strip span { font-size: 13px; color: rgba(255,255,255,.75); }
-.profile-cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 36px; align-items: start; }
-.profile-main { display: grid; gap: 36px; min-width: 0; }
-.pf-bio { font-size: 17px; line-height: 1.65; max-width: 64ch; }
-.pf-projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
 
-.pf-list { list-style: none; padding: 0; margin: 0; display: grid; }
-.pf-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 14px 0; border-top: 1px solid var(--line); }
-.pf-list li b { font-weight: 600; }
-.pf-list li span { color: var(--mute); grid-column: 1; font-size: 14px; }
-.pf-list li small { grid-column: 2; grid-row: 1; color: var(--mute); font-size: 13px; }
-.profile-side { display: grid; gap: 16px; }
-.pf-skills { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-.pf-skills li { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14.5px; }
-.pf-mini { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14px; }
-.pf-mini li { display: flex; gap: 8px; align-items: center; }
-.pf-mini li small { margin-left: auto; color: var(--mute); font-size: 12.5px; }
-.pf-mini li a { color: var(--fg); }
+.profile-page:where(:not(.fy-pg, .fy-pg *)) { padding-top: 24px; }
 
+.profile-page > * + *:where(:not(.fy-pg, .fy-pg *)) { margin-top: 28px; }
+
+.profile-hero:where(:not(.fy-pg, .fy-pg *)) { background: var(--blue); color: #fff; border-radius: 28px; overflow: hidden; position: relative; isolation: isolate; }
+
+.profile-hero:where(:not(.fy-pg, .fy-pg *))::after { content: ""; position: absolute; width: 380px; height: 534px; right: -40px; top: -200px; transform: rotate(-8deg); background: currentColor; color: rgba(255,255,255,.06); -webkit-mask: var(--mark-mask) center / contain no-repeat; mask: var(--mark-mask) center / contain no-repeat; z-index: -1; pointer-events: none; }
+
+.profile-hero-in:where(:not(.fy-pg, .fy-pg *)) { display: flex; gap: 28px; align-items: center; padding: 36px 40px 30px; flex-wrap: wrap; }
+
+.ph-text:where(:not(.fy-pg, .fy-pg *)) { flex: 1 1 300px; min-width: 0; display: grid; gap: 6px; }
+
+.ph-text h1:where(:not(.fy-pg, .fy-pg *)) { color: #fff; }
+
+.ph-headline:where(:not(.fy-pg, .fy-pg *)) { font-size: 17px; color: rgba(255,255,255,.88); }
+
+.ph-meta:where(:not(.fy-pg, .fy-pg *)) { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: rgba(255,255,255,.72); margin-top: 4px; }
+
+.ph-meta span:where(:not(.fy-pg, .fy-pg *)) { display: inline-flex; gap: 6px; align-items: center; }
+
+.ph-actions:where(:not(.fy-pg, .fy-pg *)) { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.ph-strip:where(:not(.fy-pg, .fy-pg *)) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgba(255,255,255,.16); }
+
+.ph-strip div:where(:not(.fy-pg, .fy-pg *)) { padding: 18px 40px; display: grid; gap: 2px; }
+
+.ph-strip div + div:where(:not(.fy-pg, .fy-pg *)) { border-left: 1px solid rgba(255,255,255,.16); }
+
+.ph-strip b:where(:not(.fy-pg, .fy-pg *)) { font: 600 28px/1.1 var(--f-display); }
+
+.ph-strip span:where(:not(.fy-pg, .fy-pg *)) { font-size: 13px; color: rgba(255,255,255,.75); }
+
+.profile-cols:where(:not(.fy-pg, .fy-pg *)) { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 36px; align-items: start; }
+
+.profile-main:where(:not(.fy-pg, .fy-pg *)) { display: grid; gap: 36px; min-width: 0; }
+
+.pf-bio:where(:not(.fy-pg, .fy-pg *)) { font-size: 17px; line-height: 1.65; max-width: 64ch; }
+
+.pf-projects:where(:not(.fy-pg, .fy-pg *)) { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+
+.pf-list:where(:not(.fy-pg, .fy-pg *)) { list-style: none; padding: 0; margin: 0; display: grid; }
+
+.pf-list li:where(:not(.fy-pg, .fy-pg *)) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+
+.pf-list li b:where(:not(.fy-pg, .fy-pg *)) { font-weight: 600; }
+
+.pf-list li span:where(:not(.fy-pg, .fy-pg *)) { color: var(--mute); grid-column: 1; font-size: 14px; }
+
+.pf-list li small:where(:not(.fy-pg, .fy-pg *)) { grid-column: 2; grid-row: 1; color: var(--mute); font-size: 13px; }
+
+.profile-side:where(:not(.fy-pg, .fy-pg *)) { display: grid; gap: 16px; }
+
+.pf-skills:where(:not(.fy-pg, .fy-pg *)) { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+
+.pf-skills li:where(:not(.fy-pg, .fy-pg *)) { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14.5px; }
+
+.pf-mini:where(:not(.fy-pg, .fy-pg *)) { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14px; }
+
+.pf-mini li:where(:not(.fy-pg, .fy-pg *)) { display: flex; gap: 8px; align-items: center; }
+
+.pf-mini li small:where(:not(.fy-pg, .fy-pg *)) { margin-left: auto; color: var(--mute); font-size: 12.5px; }
+
+.pf-mini li a:where(:not(.fy-pg, .fy-pg *)) { color: var(--fg); }

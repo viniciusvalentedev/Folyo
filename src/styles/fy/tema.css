@@ -1,0 +1,122 @@
+/* Folyo · identidade "Céu e lima" (protótipo da Gigi, arquivo folyo-tema.css).
+   Cores, tema escuro, botão sol/lua e barra inferior do celular.
+
+   Tudo fica dentro de .fy: só as telas já no visual novo usam estas variáveis. As telas antigas
+   continuam com tokens.css/themes.css até serem migradas (aí os arquivos antigos saem).
+   Tema: o <html> recebe data-tema="claro" ou "escuro" (src/lib/theme.ts).
+
+   PROPORÇÃO: ~70% neutro (#F4F4F4, #FFFFFF, tinta #131313) · ~20% azul de céu #0A72B9 · ~7% tinta ·
+   até 3% lima #CCFB55 (uma faísca por tela; nunca texto sobre fundo claro). */
+.fy{--ink:#131313; --ink-rgb:19,19,19; --texto-2:#4D5258; --texto-3:#5C6168;
+  --reboco:#0A72B9; --reboco-hover:#085B94; --reboco-texto:#0A72B9; --reboco-claro:#8CC8F5; --reboco-tinta:#DCEFFF;
+  --oliva:#131313; --oliva-hover:#2B2F33; --oliva-tinta:#EDF0F3;
+  --ceu:#0A72B9; --ceu-claro:#B9D4F0; --ceu-tinta:#DCEFFF; --latao:#CCFB55; --latao-tinta:#F4FADB; --latao-texto:#8A5A00;
+  --lima:#CCFB55; --sobre-lima:#131313; --azul-profundo:#042C8F; --noite:#0B1A2C;
+  --sobre-marca:#FFFFFF;
+  
+  --laranja:var(--reboco); --laranja-hover:var(--reboco-hover); --laranja-texto:var(--reboco-texto); --laranja-claro:var(--reboco-claro); --laranja-tinta:var(--reboco-tinta);
+  --azul:var(--oliva); --azul-hover:var(--oliva-hover); --nevoa:var(--oliva-tinta);
+  --lima-2:var(--reboco-hover); --verde:#2B2F33; --verde-medio:var(--oliva); --menta:var(--reboco-tinta);
+  --sucesso:#14774F; --sucesso-bg:#E3F4EC; --erro:#B42318; --erro-bg:#FDE7E4;
+  --papel:#F4F4F4; --papel-rgb:244,244,244; --leitura:#FAFAFA; --sup:#FFFFFF; --sup-2:#E9EDF1; --sup-azul:#F0F2F5;
+  --smalt:#0B1A2C; --ardosia:#131313; --blush:#B9D4F0; --linha-rgb:19,19,19; --sombra-rgb:19,19,19; --vidro-rgb:255,255,255;
+  --roxo:#131313; --sobre-claro:#131313; --acento-titulo:#0A72B9; --logo-cor:#042C8F;}
+html[data-tema="escuro"] .fy{--ink:#F2F5F8; --ink-rgb:242,245,248; --texto-2:#A9B4C0; --texto-3:#8794A3; --paragrafo:#C5CDD8;
+  --reboco:#50ACEF; --reboco-hover:#7CC1F5; --reboco-texto:#50ACEF; --reboco-claro:#50ACEF; --reboco-tinta:#0F2A40;
+  --oliva:#E6EAEE; --oliva-hover:#FFFFFF; --oliva-tinta:#1C2430;
+  --ceu:#8CC8F5; --ceu-claro:#8CC8F5; --ceu-tinta:#0F2A40; --latao:#CCFB55; --latao-tinta:#1F2A0F; --latao-texto:#CCFB55;
+  --sobre-marca:#080C11;
+  --roxo:#E6EAEE; --verde:#E6EAEE; --verde-medio:#8CC8F5;
+  --sucesso:#4ADE9B; --sucesso-bg:#10261F; --erro:#FF8A7A; --erro-bg:#2E1714;
+  --papel:#080C11; --papel-rgb:8,12,17; --leitura:#0D131B;
+  --secao:#0D131B;
+  --sup:#111821;
+  --sup-2:#1A232F; --sup-azul:#1C2430;
+  --borda:#263344;
+  --smalt:#1C2430;
+  --barra:#111821;
+  --vidro-rgb:17,24,33; --linha-rgb:242,245,248;
+  --sombra-rgb:0,0,0;
+  --sobre-claro:#080C11; --acento-titulo:#50ACEF; --noite:#111821; --azul-profundo:#8CC8F5; --logo-cor:#CCFB55;
+  color-scheme:dark;}
+html[data-tema="escuro"] .fy{background:#080C11;color:var(--ink)}
+.fy ::placeholder{color:#5C6168;opacity:1}
+html[data-tema="escuro"] .fy ::placeholder{color:#8794A3;opacity:1}
+.fy .pill[disabled], .fy .pill[aria-disabled="true"], .fy .btn[disabled]{opacity:1!important;background:#DADDE1!important;color:#4D5258!important;box-shadow:none!important;cursor:not-allowed}
+html[data-tema="escuro"] .fy .pill[disabled], html[data-tema="escuro"] .fy .pill[aria-disabled="true"], html[data-tema="escuro"] .fy .btn[disabled]{background:#1A232F!important;color:#A9B4C0!important}
+.fy .acc-gap{margin-left:.24em}
+.fy :where(h1,h2) .acc{color:var(--acento-titulo,#085B94)}
+html[data-tema="escuro"] .fy nav.caps{background:var(--barra);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 20px 40px -24px #000}
+html[data-tema="escuro"] .fy nav.caps .tb{color:#C5CDD8}
+html[data-tema="escuro"] .fy nav.caps .tb:not(.on):hover{color:#F2F5F8}
+html[data-tema="escuro"] .fy nav.caps .tb.on, html[data-tema="escuro"] .fy nav.caps .ind{background:#50ACEF;color:#080C11}
+html[data-tema="escuro"] .fy ::selection{background:#1C2430;color:#fff}
+html[data-tema="escuro"] .fy :focus-visible{outline-color:#E6EAEE}
+html[data-tema="escuro"] .fy input::placeholder, html[data-tema="escuro"] .fy textarea::placeholder{color:#8794A3}
+html[data-tema="escuro"] .fy input[type=checkbox], html[data-tema="escuro"] .fy input[type=radio]{accent-color:#50ACEF}
+html[data-tema="escuro"] .fy [fill="#131313"]{fill:var(--ink)}
+html[data-tema="escuro"] .fy [stroke="#131313"]{stroke:var(--ink)}
+html[data-tema="escuro"] .fy [style*="background:#0A72B9"] [fill="#131313"], html[data-tema="escuro"] .fy [style*="background:#085B94"] [fill="#131313"], html[data-tema="escuro"] .fy [style*="background:#131313"] [fill="#131313"]{fill:#FFFFFF}
+html[data-tema="escuro"] .fy [style*="background:#fff"] [fill="#131313"], html[data-tema="escuro"] .fy [style*="background:#EDF0F3"] [fill="#131313"], html[data-tema="escuro"] .fy [style*="background:#DCEFFF"] [fill="#131313"]{fill:#080C11}
+html[data-tema="escuro"] .fy [style*="background:#0A72B9"] [style*="color:var(--ink"], html[data-tema="escuro"] .fy [style*="background:#085B94"] [style*="color:var(--ink"], html[data-tema="escuro"] .fy [style*="background:#131313"] [style*="color:var(--ink"]{color:#FFFFFF!important}
+html[data-tema="escuro"] .fy [style*="background:#EDF0F3"] [style*="color:var(--ink"], html[data-tema="escuro"] .fy [style*="background:#DCEFFF"] [style*="color:var(--ink"], html[data-tema="escuro"] .fy [style*="background:#0A72B9"] [style*="color:var(--ink"], html[data-tema="escuro"] .fy [style*="background:#B9D4F0"] [style*="color:var(--ink"]{color:#080C11!important}
+html[data-tema="escuro"] .fy .sky, html[data-tema="escuro"] .fy .sky2, html[data-tema="escuro"] .fy .cf-ceu, html[data-tema="escuro"] .fy .ceu-foto{filter:brightness(.38) saturate(.9) contrast(1.05)}
+html[data-tema="escuro"] .fy .cf-ceu::after{background:linear-gradient(180deg,rgba(8,12,17,.6),rgba(8,12,17,.12) 40%,rgba(8,12,17,.6))}
+html[data-tema="escuro"] .fy .skyc{background-color:#1C2430!important;background-blend-mode:multiply}
+html[data-tema="escuro"] .fy .ondas{opacity:.35}
+html[data-tema="escuro"] .fy .btn.lime, html[data-tema="escuro"] .fy .lime.big{box-shadow:none}
+.fy .tema-tg{all:unset;box-sizing:border-box;cursor:pointer;position:relative;flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--ink,#131313);background:rgba(var(--vidro-rgb,255,255,255),.55);box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb,19,19,19),.14);backdrop-filter:blur(8px);transition:background .3s,box-shadow .3s,color .3s,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.fy .tema-tg:hover{background:rgba(var(--vidro-rgb,255,255,255),.9);transform:rotate(-14deg)}
+.fy .tema-tg:active{transform:scale(.88)}
+.fy .tema-tg:focus-visible{outline:3px solid #0A72B9;outline-offset:3px}
+.fy .tema-tg svg{grid-area:1/1;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .65s cubic-bezier(.7,0,.2,1),opacity .4s}
+.fy .tema-tg .tg-lua{opacity:0;transform:rotate(-100deg) scale(.3)}
+html[data-tema="escuro"] .fy .tema-tg{color:#50ACEF;box-shadow:inset 0 0 0 1px rgba(80,172,239,.45)}
+html[data-tema="escuro"] .fy .tema-tg .tg-sol{opacity:0;transform:rotate(100deg) scale(.3)}
+html[data-tema="escuro"] .fy .tema-tg .tg-lua{opacity:1;transform:none;fill:currentColor;fill-opacity:.18}
+::view-transition-old(root), ::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.tema-trans .fy, html.tema-trans .fy *, html.tema-trans .fy *::before, html.tema-trans .fy *::after{transition:background-color .5s ease,color .5s ease,border-color .5s ease,fill .5s ease,stroke .5s ease,box-shadow .5s ease!important}
+.fy h1, .fy h2, .fy h3, .fy h4, .fy .kick, .fy figcaption{text-wrap:balance}
+.fy p, .fy li, .fy dd, .fy blockquote{text-wrap:pretty}
+.fy h1, .fy h2, .fy h3, .fy h4, .fy p, .fy li{overflow-wrap:break-word;hyphens:manual}
+@media (prefers-reduced-motion:reduce){
+  .fy .tema-tg, .fy .tema-tg svg{transition:none}
+}
+.fy .fbar{display:none}
+@media (max-width:1100px){
+  .fy:has(.fbar) nav.caps{display:none!important}
+  .fy .fbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:80;left:0;right:0;bottom:0;
+    padding:6px max(6px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-right));
+    background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(16px);
+    box-shadow:0 -1px 0 rgba(19,19,19,.08),0 -12px 30px -24px rgba(19,19,19,.5)}
+  .fy .fbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;padding:4px 2px;border-radius:16px;
+    font:600 11px/1.1 var(--font-funnel-sans),system-ui,sans-serif;letter-spacing:.01em;color:#4D5258;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .2s}
+  .fy .fbar a i{display:grid;place-items:center;width:52px;height:30px;border-radius:999px;transition:background .25s}
+  .fy .fbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .fy .fbar a[aria-current="page"]{color:#131313}
+  .fy .fbar a[aria-current="page"] i{background:#0A72B9;color:#FFFFFF}
+  .fy .fbar a:active i{background:rgba(19,19,19,.08)}
+  .fy .fbar a:focus-visible{outline:3px solid #0A72B9;outline-offset:-3px}
+  .fy:has(.fbar){padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .fy:has(.fbar) nav.mnav, .fy:has(.fbar) nav.dock{display:none!important}
+  .fy:has(input:focus,textarea:focus,select:focus,[contenteditable]:focus) .fbar{display:none}
+  .fy:has(.drw,.lib,.ia,[aria-modal="true"],.adov) .fbar{display:none}
+  .fy:has(.fbar) .toast, .fy:has(.fbar) .barra, .fy:has(.fbar) .adtoast, .fy:has(.fbar) .adbarra{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+}
+html[data-tema="escuro"] .fy .fbar{background:rgba(8,12,17,.94);box-shadow:0 -1px 0 rgba(255,255,255,.07),0 -16px 30px -20px #000}
+html[data-tema="escuro"] .fy .fbar a{color:#A9B4C0}
+html[data-tema="escuro"] .fy .fbar a[aria-current="page"]{color:#F2F5F8}
+html[data-tema="escuro"] .fy .fbar a[aria-current="page"] i{background:#50ACEF;color:#080C11}
+html[data-tema="escuro"] .fy .fbar a:active i{background:rgba(255,255,255,.08)}
+@media (prefers-reduced-motion:reduce){
+  .fy .fbar a, .fy .fbar a i{transition:none}
+}
+@media (pointer:coarse){
+  .fy input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), .fy select, .fy textarea{font-size:max(16px,1em)!important}
+}
+@media (pointer:coarse){
+  .fy a:has(> img.logo){display:inline-flex;align-items:center;min-height:44px}
+}
+.fy{background:var(--papel,#F4F4F4);color:var(--ink,#131313);font-family:var(--font-inter),system-ui,sans-serif;font-size:16px;font-weight:400;line-height:normal;-webkit-font-smoothing:antialiased;text-rendering:auto}
+.fy.fy-app{min-height:100vh;min-height:100dvh}
+.fy.fy-app main:focus{outline:none}

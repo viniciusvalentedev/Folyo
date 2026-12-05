@@ -1,5 +1,42 @@
-import { useId } from 'react'
-import { MARK, WORDMARK } from './logo-paths'
+import { useId, type CSSProperties } from 'react'
+import { FOLYO, MARK, WORDMARK } from './logo-paths'
+
+/**
+ * Logotipo da Folyo (identidade "Céu e lima").
+ * - auto: azul profundo no tema claro e lima no escuro (a cor vem de --logo-cor, em src/styles/fy/tema.css)
+ * - lima / azul: cor fixa (o céu azul da landing usa sempre o lima)
+ * Sem `title` o desenho é decorativo (quem envolve, um link por exemplo, dá o nome).
+ */
+export function FolyoLogo({
+  height = 36,
+  tone = 'auto',
+  title,
+  className = '',
+  style,
+}: {
+  height?: number
+  tone?: 'auto' | 'lima' | 'azul'
+  title?: string
+  className?: string
+  style?: CSSProperties
+}) {
+  const fill = tone === 'lima' ? '#CCFB55' : tone === 'azul' ? '#042C8F' : 'var(--logo-cor, #042C8F)'
+  return (
+    <svg
+      className={'logo ' + className}
+      width={Math.round((height * FOLYO.w) / FOLYO.h)}
+      height={height}
+      viewBox={`0 0 ${FOLYO.w} ${FOLYO.h}`}
+      role={title ? 'img' : undefined}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+      focusable="false"
+      style={style}
+    >
+      <path d={FOLYO.d} fill={fill} fillRule="evenodd" />
+    </svg>
+  )
+}
 
 /** Pares de cores do degradê do "f" da marca. */
 const GRADIENTS = {

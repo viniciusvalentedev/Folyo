@@ -10,7 +10,6 @@ import { PageHead } from '@/components/ui/PageHead'
 import { supportEmailOf } from '@/lib/app-config'
 import { COMPLETE_PROFILE_PATH } from '@/lib/personal-data'
 import { formatAccountPhone } from '@/lib/phone'
-import { THEME_OPTIONS } from '@/lib/theme'
 import type { Settings } from '@/lib/types'
 import { fieldErrors, personalDataSchema } from '@/lib/validation'
 import { AccountSection } from './AccountSection'
@@ -219,11 +218,9 @@ export function SettingsView({ purchases, initialSection = 'dados' }: { purchase
               <h2>Preferências</h2>
               <Field
                 label="Tema da plataforma"
-                hint="Vale para toda a área logada e fica salvo neste navegador. No Escuro, só a folha do currículo continua branca."
+                hint="Vale para todo o site e fica salvo neste navegador. Também dá para trocar no botão sol/lua do topo. No Escuro, só a folha do currículo continua branca."
               >
-                <ThemePicker
-                  onChange={(t) => toast(`Tema ${THEME_OPTIONS.find((o) => o.value === t)?.label.toLowerCase()} ativado.`, 'ok')}
-                />
+                <ThemePicker onChange={(t) => toast(`Tema ${t} ativado.`, 'ok')} />
               </Field>
               <Toggle
                 id="st-rm"

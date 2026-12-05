@@ -1,82 +1,135 @@
 'use client'
 
-import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react'
-import { DEFAULT_THEME, THEME_BROWSER_COLOR, THEME_STORAGE_KEY, parseTheme, type Theme } from '@/lib/theme'
+import { useCallback, useEffect, useSyncExternalStore, type MouseEvent } from 'react'
+import { THEME_BROWSER_COLOR, THEME_STORAGE_KEY, parseTheme, type Theme } from '@/lib/theme'
 
 /*
- * Tema da plataforma (Padrão, Claro ou Escuro).
+ * Tema claro/escuro (identidade "Céu e lima").
  *
- * A escolha vive no navegador (localStorage). O estado é lido com useSyncExternalStore: o servidor
- * sempre entrega "padrao" e, na hidratação, o React troca para o valor salvo sem dar erro de
- * diferença entre servidor e navegador. Várias abas abertas acompanham a mudança (evento "storage").
- *
- * O atributo data-theme no <html> só existe dentro da área do aluno: ao sair dela (landing, login)
- * o provider é desmontado e o atributo é removido, então essas telas continuam como sempre foram.
+ * Quem manda é o atributo data-tema do <html>: o THEME_INIT_SCRIPT (src/lib/theme.ts) acerta ele antes da
+ * primeira pintura, e este arquivo só lê e troca. Não precisa de provider: qualquer componente usa useTheme().
+ * - Sem escolha salva, acompanha o aparelho (se a pessoa mudar o tema do celular, a Folyo muda junto).
+ * - Outra aba trocou o tema: esta acompanha (evento "storage").
+ * - A troca tem a animação do protótipo: a cor nova nasce do botão e se espalha em círculo
+ *   (View Transitions). Com "reduzir movimento" ligado, troca na hora.
  */
 
-const listeners = new Set<() => void>()
-/** Guarda a escolha na memória caso o navegador bloqueie o localStorage (aba anônima, por exemplo). */
-let memory: Theme | null = null
+const root = () => document.documentElement
 
-function readSaved(): Theme {
-  if (memory) return memory
+function readTheme(): Theme {
+  return parseTheme(root().getAttribute('data-tema')) ?? 'claro'
+}
+
+function savedTheme(): Theme | null {
   try {
     return parseTheme(window.localStorage.getItem(THEME_STORAGE_KEY))
   } catch {
-    return DEFAULT_THEME
+    return null
   }
 }
 
-function subscribe(notify: () => void) {
-  listeners.add(notify)
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === THEME_STORAGE_KEY || e.key === null) {
-      memory = null
-      notify()
-    }
-  }
-  window.addEventListener('storage', onStorage)
-  return () => {
-    listeners.delete(notify)
-    window.removeEventListener('storage', onStorage)
-  }
-}
-
-function save(theme: Theme) {
-  memory = theme
-  try {
-    if (theme === DEFAULT_THEME) window.localStorage.removeItem(THEME_STORAGE_KEY)
-    else window.localStorage.setItem(THEME_STORAGE_KEY, theme)
-  } catch {
-    // Sem localStorage: o tema vale só até fechar a aba.
-  }
-  listeners.forEach((fn) => fn())
-}
-
-/** Liga (ou desliga) o tema no <html> e acerta a cor da barra do navegador no celular. */
 function applyTheme(theme: Theme) {
-  const root = document.documentElement
-  if (theme === DEFAULT_THEME) root.removeAttribute('data-theme')
-  else root.setAttribute('data-theme', theme)
+  const html = root()
+  html.setAttribute('data-tema', theme)
+  // Telas ainda no visual antigo (src/styles/themes.css) leem data-theme.
+  html.setAttribute('data-theme', theme)
+  html.style.colorScheme = theme === 'escuro' ? 'dark' : 'light'
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_BROWSER_COLOR[theme])
 }
 
-type ThemeApi = { theme: Theme; setTheme: (theme: Theme) => void }
-
-const ThemeContext = createContext<ThemeApi>({ theme: DEFAULT_THEME, setTheme: () => {} })
-
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const theme = useSyncExternalStore(subscribe, readSaved, () => DEFAULT_THEME)
-
-  // useLayoutEffect: o atributo muda antes da pintura, sem piscar.
-  useLayoutEffect(() => {
-    applyTheme(theme)
-    return () => applyTheme(DEFAULT_THEME)
-  }, [theme])
-
-  const setTheme = useCallback((next: Theme) => save(parseTheme(next)), [])
-  const value = useMemo(() => ({ theme, setTheme }), [theme, setTheme])
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+function subscribe(notify: () => void) {
+  const mo = new MutationObserver(notify)
+  mo.observe(root(), { attributes: true, attributeFilter: ['data-tema'] })
+  return () => mo.disconnect()
 }
 
-export const useTheme = () => useContext(ThemeContext)
+/** Troca o tema com a animação em círculo saindo do ponto (x, y) da tela. */
+function switchTheme(next: Theme, x: number, y: number) {
+  if (next === readTheme()) return
+  const html = root()
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!still && typeof document.startViewTransition === 'function') {
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+    const vt = document.startViewTransition(() => applyTheme(next))
+    vt.ready
+      .then(() => {
+        html.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+          { duration: 620, easing: 'cubic-bezier(.7,0,.2,1)', pseudoElement: '::view-transition-new(root)' },
+        )
+      })
+      .catch(() => {})
+    return
+  }
+  if (!still) {
+    // Sem View Transitions: as cores fazem a transição suave (classe tema-trans em src/styles/fy/tema.css).
+    html.classList.add('tema-trans')
+    window.setTimeout(() => html.classList.remove('tema-trans'), 650)
+  }
+  applyTheme(next)
+}
+
+export function useTheme() {
+  const theme = useSyncExternalStore(subscribe, readTheme, () => 'claro' as Theme)
+
+  // Outra aba mudou o tema, ou (sem escolha salva) o aparelho mudou: acompanha.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== THEME_STORAGE_KEY) return
+      const t = parseTheme(e.newValue)
+      if (t) switchTheme(t, innerWidth - 40, 40)
+    }
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const onDevice = () => {
+      if (!savedTheme()) switchTheme(mq.matches ? 'escuro' : 'claro', innerWidth - 40, 40)
+    }
+    window.addEventListener('storage', onStorage)
+    mq.addEventListener('change', onDevice)
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      mq.removeEventListener('change', onDevice)
+    }
+  }, [])
+
+  /** Escolhe um tema e salva neste navegador. `from` = de onde a animação nasce (o botão clicado). */
+  const setTheme = useCallback((next: Theme, from?: { x: number; y: number }) => {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next)
+    } catch {
+      // Sem localStorage (aba anônima, por exemplo): o tema vale só até fechar a aba.
+    }
+    switchTheme(next, from?.x ?? innerWidth - 40, from?.y ?? 40)
+  }, [])
+
+  return { theme, setTheme }
+}
+
+/** Botão sol/lua do protótipo (o visual está em .tema-tg, src/styles/fy/tema.css). */
+export function ThemeToggle({ className = '' }: { className?: string }) {
+  const { theme, setTheme } = useTheme()
+  const dark = theme === 'escuro'
+  const toggle = (e: MouseEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    setTheme(dark ? 'claro' : 'escuro', { x: r.left + r.width / 2, y: r.top + r.height / 2 })
+  }
+  return (
+    <button
+      type="button"
+      className={'tema-tg ' + className}
+      aria-pressed={dark}
+      aria-label={dark ? 'Modo escuro ativo. Mudar para o modo claro' : 'Modo claro ativo. Mudar para o modo escuro'}
+      title={dark ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'}
+      onClick={toggle}
+      // O servidor não sabe o tema: o rótulo certo só existe no navegador.
+      suppressHydrationWarning
+    >
+      <svg className="tg-sol" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2" />
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
+      </svg>
+      <svg className="tg-lua" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />
+      </svg>
+    </button>
+  )
+}

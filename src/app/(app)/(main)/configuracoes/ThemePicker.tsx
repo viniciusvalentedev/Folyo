@@ -3,10 +3,15 @@
 import { useTheme } from '@/components/providers/Theme'
 import { Icon } from '@/components/ui/Icon'
 import { handleGroupKeys } from '@/lib/a11y'
-import { THEME_OPTIONS, type Theme } from '@/lib/theme'
+import type { Theme } from '@/lib/theme'
+
+const THEME_OPTIONS: { value: Theme; label: string; hint: string }[] = [
+  { value: 'claro', label: 'Claro', hint: 'Fundo claro, como de dia.' },
+  { value: 'escuro', label: 'Escuro', hint: 'Fundo escuro, descansa a vista à noite.' },
+]
 
 /**
- * Seletor de tema (Configurações › Preferências): três cartões com uma miniatura de como a
+ * Seletor de tema (Configurações › Preferências): dois cartões com uma miniatura de como a
  * plataforma fica. É um grupo de opções únicas (radiogroup), usável só com o teclado.
  */
 export function ThemePicker({ onChange }: { onChange?: (theme: Theme) => void }) {

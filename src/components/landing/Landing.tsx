@@ -1,1369 +1,283 @@
-import Link from 'next/link'
-import type { CSSProperties, ReactNode } from 'react'
-import { MarkPath, Wordmark } from '@/components/brand/Logo'
-import { Art } from '@/components/ui/Art'
-import { formatMinutes, plural } from '@/lib/format'
-import {
-  AREAS,
-  COURSES,
-  FAQ,
-  FREE_COURSE,
-  HOW_STEPS,
-  HREF,
-  INSTAGRAM_URL,
-  LESSONS_PER_WEEK,
-  NAV_SECTIONS,
-  PATHS,
-  PROGRESS_FEATURES,
-  SKILL_BUBBLES,
-  SKILL_TONES,
-  STUDY_DAYS,
-  UI_NAV,
-  WANT_TILTS,
-  WANTS,
-  type LandingCourse,
-} from './data'
-import { LpIcon } from './icons'
-import {
-  AreaCaps,
-  FaqList,
-  FooterYear,
-  LandingHeader,
-  LandingRoot,
-  LandingSticky,
-  ProgressScene,
-  SectionLink,
-  SpinBadge,
-  UiDashTop,
-  type AreaItem,
-} from './LandingClient'
+'use client'
+
+import Image from 'next/image'
+import { Fragment, useCallback, useState, type MouseEvent } from 'react'
+import { FolyoLogo } from '@/components/brand/Logo'
+import { ThemeToggle } from '@/components/providers/Theme'
+import { SignInDialog, SignUpDialog } from './AuthDialogs'
+import { INSTAGRAM_URL, LANDING_AREAS, LANDING_COURSES, LANDING_FAQ } from './data'
+import { useLandingMotion } from './useLandingMotion'
 
 /*
- * Página pública da Folyo (o que aparece em "/" para quem não está logado).
- * Cópia fiel da landing do protótipo (artefato): mesmas classes `lx-*`, textos e animações.
- * Os estilos estão em src/styles/pages/landing.css.
+ * Página pública da Folyo (landing), igual ao protótipo da Gigi (artboard "Landing page FOLYO").
+ * Os movimentos (céu que acompanha o cursor, menu que marca a seção, títulos que se revelam com a rolagem,
+ * as três telas de "Como funciona", o texto da fundadora que acende) ficam em useLandingMotion.
+ * Com "reduzir movimento" ligado, tudo já aparece pronto.
  */
 
-/** Atalho para variáveis CSS no `style` (ex.: atraso da animação `--d`). */
-const vars = (v: Record<string, string | number>) => v as CSSProperties
+type Dialog = { kind: 'cadastro' | 'entrar'; x: number; y: number } | null
 
-/* ---------------------------------------------------------------------------------------------
- * Roteiro da cena "Aparelhos → Meu progresso" (ProgressScene, em LandingClient.tsx)
- *
- * No desktop, a pessoa rola e a cena avança de 0 a 1. Cada peça com a classe `k` anima dentro da
- * sua janela [início, fim] (`--s`/`--e` no style; o JS dá o progresso da peça e o landing.css anima).
- * Números que contam usam os mesmos valores em `data-*` (o JS troca o texto).
- * Sem a cena (celular, movimento reduzido, sem JS) nada disso vale: tudo aparece pronto.
- * ------------------------------------------------------------------------------------------- */
-
-type Win = readonly [number, number]
-
-const T = {
-  hint: [0, 0.05],
-  press: [0.05, 0.15],
-  devOut: [0.12, 0.28],
-  waveA: [0.12, 0.3],
-  waveB: [0.18, 0.36],
-  title: [0.26, 0.36],
-  skill: [0.3, 0.38],
-  study: [0.45, 0.53],
-  studyNum: [0.47, 0.6],
-  streak: [0.55, 0.61],
-  streakNum: [0.58, 0.7],
-  cert: [0.61, 0.67],
-  certNum: [0.64, 0.7],
-  lessons: [0.65, 0.71],
-  lessonsNum: [0.67, 0.79],
-  line: [0.68, 0.79],
-  heat: [0.71, 0.77],
-  goals: [0.75, 0.81],
-} as const satisfies Record<string, Win>
-
-/** Bolhas de skill, na ordem em que nascem (índices de SKILL_BUBBLES): Comunicação, Marketing, Tecnologia, Design e Vendas. */
-const BUBBLE_ORDER = [1, 0, 2, 3, 4]
-const bubbleWin = (i: number): Win => {
-  const s = 0.34 + BUBBLE_ORDER.indexOf(i) * 0.035
-  return [s, s + 0.05]
-}
-/** Janelas em cascata: a peça `i` começa `step` depois da anterior e dura `len`. */
-const cascade = (start: number, step: number, len: number, i: number): Win => [start + i * step, start + i * step + len]
-
-/** Janela da peça no style (`--s`/`--e`). */
-const win = ([s, e]: Win) => vars({ '--s': +s.toFixed(4), '--e': +e.toFixed(4) })
-
-/** Número que conta de `from` até `to` durante a janela (o texto do servidor já é o valor final). */
-function count([s, e]: Win, to: number, opts: { from?: number; dec?: number; suffix?: string; linear?: boolean } = {}) {
-  return {
-    'data-s': +s.toFixed(4),
-    'data-e': +e.toFixed(4),
-    'data-to': to,
-    'data-from': opts.from ?? 0,
-    'data-dec': opts.dec ?? 0,
-    'data-suffix': opts.suffix ?? '',
-    'data-ease': opts.linear ? 'linear' : undefined,
-  }
+/** Ponto de onde a janela nasce: o clique (ou o meio da tela, pelo teclado). */
+function originOf(e?: MouseEvent) {
+  const x = e && e.clientX > 0 ? e.clientX : window.innerWidth / 2
+  const y = e && e.clientY > 0 ? e.clientY : window.innerHeight / 2
+  return { x: Math.round(x), y: Math.round(y) }
 }
 
-/* ---------------------------------------------------------------------------------------------
- * Decorações
- * ------------------------------------------------------------------------------------------- */
+export function Landing() {
+  const root = useLandingMotion()
+  const [aberto, setAberto] = useState(0)
+  const [faq, setFaq] = useState(-1)
+  const [dialog, setDialog] = useState<Dialog>(null)
 
-/** Estrela de quatro pontas. */
-function Star({ className = '', size = 30 }: { className?: string; size?: number }) {
-  return (
-    <svg className={'lx-star ' + className} width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M20 0 C21.6 12.6 27.4 18.4 40 20 C27.4 21.6 21.6 27.4 20 40 C18.4 27.4 12.6 21.6 0 20 C12.6 18.4 18.4 12.6 20 0 Z" />
-    </svg>
-  )
-}
+  const abrirCad = useCallback((e?: MouseEvent) => setDialog({ kind: 'cadastro', ...originOf(e) }), [])
+  const abrirLg = useCallback((e?: MouseEvent) => setDialog({ kind: 'entrar', ...originOf(e) }), [])
+  const fechar = useCallback(() => setDialog(null), [])
 
-/** Rabisco ondulado. */
-function Squig({ className = '' }: { className?: string }) {
-  return (
-    <svg className={'lx-squig ' + className} width="52" height="12" viewBox="0 0 52 12" aria-hidden="true">
-      <path d="M2 8 C7 2 11 2 15 6 S23 10 27 6 S35 2 39 6 S47 10 50 5" />
-    </svg>
-  )
-}
-
-/** Raios em volta das ilustrações. */
-function Burst({ className = '' }: { className?: string }) {
-  return (
-    <svg className={'lx-burst ' + className} viewBox="-100 -100 200 200" aria-hidden="true">
-      {Array.from({ length: 36 }, (_, i) => (
-        <path key={i} d={`M -2.2 0 L 0 ${-(i % 2 ? 72 : 96)} L 2.2 0 Z`} transform={`rotate(${i * 10})`} />
-      ))}
-    </svg>
-  )
-}
-
-/** O "f" da marca, numa cor só. */
-function BrandMark({ size = 40, fill = 'currentColor' }: { size?: number; fill?: string }) {
-  return (
-    <svg className="lx-mark" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
-      <MarkPath x={50} y={50} r={46} fill={fill} />
-    </svg>
-  )
-}
-
-/** Órbita (elipse fina) que passa por trás e pela frente dos aparelhos. */
-function Orbit({ className, rx, ry }: { className: string; rx: number; ry: number }) {
-  return (
-    <svg className={'lx-orbit ' + className} viewBox="0 0 400 200" aria-hidden="true">
-      <ellipse cx="200" cy="100" rx={rx} ry={ry} />
-    </svg>
-  )
-}
-
-/** Palavra em bloco azul com a dobra em lima (ou o contrário). */
-function Tag({ children, tone = 'blue' }: { children: ReactNode; tone?: 'blue' | 'lime' }) {
-  return (
-    <span className={'lx-tag lx-tag-' + tone}>
-      <span>{children}</span>
-    </span>
-  )
-}
-
-/** Palavra em azul. */
-function Hi({ children }: { children: ReactNode }) {
-  return <span className="lx-hi lx-hi-blue">{children}</span>
-}
-
-/* ---------------------------------------------------------------------------------------------
- * Aparelhos e telas em miniatura
- * ------------------------------------------------------------------------------------------- */
-
-function Laptop({ className, children }: { className: string; children: ReactNode }) {
-  return (
-    <div className={'lx-laptop ' + className}>
-      <div className="lx-lid">
-        <div className="lx-scr">{children}</div>
-      </div>
-      <div className="lx-base" />
-    </div>
-  )
-}
-
-function Tablet({ className, children }: { className: string; children: ReactNode }) {
-  return (
-    <div className={'lx-tablet ' + className}>
-      <div className="lx-scr">{children}</div>
-    </div>
-  )
-}
-
-function Phone({ className, children }: { className: string; children: ReactNode }) {
-  return (
-    <div className={'lx-phone ' + className}>
-      <span className="lx-island" />
-      <div className="lx-scr">{children}</div>
-    </div>
-  )
-}
-
-/** Capa do curso (arte padrão da Folyo, no tom do curso). */
-function CourseArt({ course, ratio = '16 / 10', glyph = true }: { course: LandingCourse; ratio?: string; glyph?: boolean }) {
-  return (
-    <Art
-      tone={course.tone}
-      glyph={(glyph && course.glyph) || undefined}
-      seed={Math.max(0, COURSES.indexOf(course))}
-      ratio={ratio}
-    />
-  )
-}
-
-/** Miniatura do Início: menu lateral, saudação, semana e cursos em andamento. */
-function UiDash() {
-  const first = COURSES[1] ?? COURSES[0]
-  const second = COURSES[2] ?? COURSES[0]
-  return (
-    <div className="lx-ui ui-dash">
-      <aside className="ui-side">
-        <Wordmark height={20} tone="lime" className="ui-wm" />
-        <ul>
-          {UI_NAV.map(([icon, label], i) => (
-            <li key={label} className={i === 0 ? 'on' : ''}>
-              <LpIcon name={icon} size={11} />
-              <span>{label}</span>
-            </li>
-          ))}
-        </ul>
-      </aside>
-      <div className="ui-main">
-        <UiDashTop />
-        <p className="ui-h2">Cursos em andamento</p>
-        <div className="ui-row">
-          {[first, second].map((course, i) => (
-            <div key={i} className="ui-course">
-              <CourseArt course={course} />
-              <div>
-                <small>{course.level}</small>
-                <b>{course.title}</b>
-                <span className="ui-bar">
-                  <i style={{ width: i ? '38%' : '64%' }} />
-                </span>
-              </div>
-            </div>
-          ))}
-          <div className="ui-skills" aria-hidden="true">
-            <i className="b1" />
-            <i className="b2" />
-            <i className="b3" />
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/** Lista de aulas das miniaturas (as duas primeiras concluídas, a terceira em andamento). */
-function UiLessons({ titles }: { titles: string[] }) {
-  return (
-    <ol className="ui-lessons">
-      {titles.map((title, i) => (
-        <li key={i} className={i < 2 ? 'done' : i === 2 ? 'now' : ''}>
-          <span>{i < 2 ? <LpIcon name="Check" size={9} /> : i + 1}</span>
-          <em>{title}</em>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-/** Miniatura da página de um curso (no tablet). */
-function UiCoursePage({ course }: { course: LandingCourse }) {
-  return (
-    <div className="lx-ui ui-course-page">
-      <div className="ui-banner">
-        <Art tone="lime" seed={2} ratio="16 / 7" />
-      </div>
-      <div className="ui-cbody">
-        <small className="ui-eyebrow">{course.free ? 'CURSO GRATUITO' : 'CURSO'}</small>
-        <b className="ui-ctitle">{course.title}</b>
-        <div className="ui-cprog">
-          <span className="ui-bar">
-            <i style={{ width: '40%' }} />
-          </span>
-          <small>40%</small>
-        </div>
-        <UiLessons titles={course.lessons.slice(0, 5).map(([title]) => title)} />
-      </div>
-    </div>
-  )
-}
-
-/** Miniatura da sala de aula (player + aula). `wide`: versão do computador, com a lista de aulas. */
-function UiLesson({ course, wide = false, play }: { course: LandingCourse; wide?: boolean; play?: Win }) {
-  const lesson = course.lessons[2] ?? course.lessons[0]
-  return (
-    <div className={'lx-ui ui-lesson' + (wide ? ' wide' : '')}>
-      <div className="ui-player">
-        <span className={'ui-play' + (play ? ' k' : '')} style={play && win(play)}>
-          <LpIcon name="Play" size={14} />
-        </span>
-        <span className="ui-scrub">
-          <i />
-        </span>
-        <small className="ui-time">04:12</small>
-      </div>
-      <div className="ui-lbody">
-        <small className="ui-eyebrow">MÓDULO 1 · AULA 3</small>
-        <b className="ui-ltitle">{lesson ? lesson[0] : 'Aula 3'}</b>
-        <span className="ui-btn">
-          <LpIcon name="Check" size={10} />
-          Concluir aula
-        </span>
-        {wide && <UiLessons titles={course.lessons.slice(0, 4).map(([title]) => title)} />}
-      </div>
-    </div>
-  )
-}
-
-/** Miniatura de "Meu progresso" (no celular). */
-function UiProgress() {
-  return (
-    <div className="lx-ui ui-prog">
-      <p className="ui-h1 sm">Meu progresso</p>
-      <div className="ui-t blue">
-        <small>TEMPO DE ESTUDO</small>
-        <b>
-          4,5<em>h</em>
-        </b>
-        <div className="ui-bars">
-          {[62, 30, 48, 85, 20, 0, 0].map((h, i) => (
-            <i key={i} className={i === 3 ? 'now' : ''}>
-              <span style={{ height: h + '%' }} />
-            </i>
-          ))}
-        </div>
-      </div>
-      <div className="ui-two">
-        <div className="ui-t magenta">
-          <small>SEQUÊNCIA</small>
-          <b>
-            5<em>dias</em>
-          </b>
-        </div>
-        <div className="ui-t lime">
-          <small>CERTIFICADOS</small>
-          <b>2</b>
-        </div>
-      </div>
-      <div className="ui-t card">
-        <small>METAS</small>
-        <div className="ui-rings">
-          <i style={vars({ '--p': 72 })} />
-          <i style={vars({ '--p': 40 })} />
-          <i style={vars({ '--p': 90 })} />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/* ---------------------------------------------------------------------------------------------
- * 1. Hero
- * ------------------------------------------------------------------------------------------- */
-
-function Hero() {
-  return (
-    <section id="topo" className="lx-hero" aria-labelledby="lx-hero-t">
-      <div className="lx-aura" aria-hidden="true" />
-      <div className="lx-wrap lx-hero-in">
-        <div className="lx-hero-text">
-          <h1 id="lx-hero-t" className="lx-h1">
-            Seu próximo
-            <br className="lx-br" /> <Tag>passo</Tag> começa
-            <br className="lx-br" /> com o que você
-            <br className="lx-br" /> <Hi>aprende</Hi> hoje.
-          </h1>
-          <p className="lx-lead">
-            Aprenda novas habilidades, explore diferentes áreas do conhecimento e transforme o que você aprende em
-            projetos reais. Tudo em um só lugar.
-          </p>
-          <div className="lx-ctas">
-            <Link href={HREF.criarConta} className="lx-btn lx-btn-blue lx-btn-lg lx-glow">
-              Começar gratuitamente
-            </Link>
-            <SectionLink to="conhecer" className="lx-textlink">
-              Conhecer a Folyo
-              <LpIcon name="ArrowRight" size={18} />
-            </SectionLink>
-          </div>
-          <p className="lx-note">
-            <LpIcon name="Check" size={15} />
-            Criar a conta é grátis. Não pedimos cartão.
-          </p>
-        </div>
-        <div className="lx-hero-art" aria-hidden="true">
-          <Burst className="lx-hero-burst" />
-          <span className="lx-arc lx-arc-a" />
-          <span className="lx-arc lx-arc-b" />
-          <span className="lx-dot lx-dot-blue" />
-          <Squig className="lx-hero-sq" />
-          <Tablet className="lx-hero-tab">
-            <UiCoursePage course={FREE_COURSE} />
-          </Tablet>
-          <Laptop className="lx-hero-lap">
-            <UiDash />
-          </Laptop>
-          <Phone className="lx-hero-ph">
-            <UiProgress />
-          </Phone>
-          <Orbit className="lx-hero-orbit" rx={196} ry={74} />
-          <span className="lx-chip lx-chip-a">
-            <i className="c-mag" />
-            Skill · Marketing <b>+1 aula</b>
-          </span>
-          <span className="lx-chip lx-chip-b">
-            <LpIcon name="Paperclip" size={14} />
-            Projeto enviado
-          </span>
-          <span className="lx-chip lx-chip-c">
-            <LpIcon name="Award" size={14} />
-            Certificado
-          </span>
-          <Star className="lx-hero-st1" size={40} />
-          <Star className="lx-hero-st2 lime" size={26} />
-          <span className="lx-shadow" />
-        </div>
-        <SpinBadge />
-      </div>
-    </section>
-  )
-}
-
-/* ---------------------------------------------------------------------------------------------
- * 2. Faixa escura: slogan, áreas correndo e os números
- * ------------------------------------------------------------------------------------------- */
-
-const areasWithCourses = AREAS.filter(([id]) => COURSES.some((c) => c.cat === id))
-
-function Band() {
-  const names = AREAS.map(([, name]) => name)
-  const facts: [string, string][] = [
-    ['Grátis', 'para criar sua conta'],
-    [String(COURSES.length), COURSES.length === 1 ? 'curso publicado' : 'cursos publicados'],
-    [String(AREAS.length), 'áreas do conhecimento'],
-    ['3 telas', 'computador, tablet e celular'],
-  ]
-  return (
-    <section id="conhecer" className="lx-band-sec" aria-label="A Folyo em resumo">
-      <div className="lx-wrap">
-        <div className="lx-band">
-          <p className="lx-band-k">
-            <Star size={20} className="lime" />
-            Aprenda. Crie. Conquiste.
-          </p>
-          <svg className="lx-band-arrow" width="44" height="12" viewBox="0 0 44 12" aria-hidden="true">
-            <path d="M0 6 H42 M36 1 L42 6 L36 11" />
-          </svg>
-          <div className="lx-marq" aria-hidden="true">
-            <div className="lx-marq-in">
-              {[...names, ...names].map((name, i) => (
-                <span key={i}>{name}</span>
-              ))}
-            </div>
-          </div>
-          <p className="sr-only">Áreas: {names.join(', ')}.</p>
-        </div>
-        <ul className="lx-facts">
-          {facts.map(([value, label]) => (
-            <li key={label} className="lx-rv">
-              <b>{value}</b>
-              <span>{label}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )
-}
-
-/* ---------------------------------------------------------------------------------------------
- * 3. Aparelhos
- * ------------------------------------------------------------------------------------------- */
-
-function Devices() {
-  return (
-    <section className="lx-sec lx-dev" aria-labelledby="lx-dev-t">
-      <div className="lx-wrap lx-dev-grid">
-        <div className="lx-dev-text lx-rv k" style={win(T.devOut)}>
-          <h2 id="lx-dev-t" className="lx-h2">
-            Seu aprendizado <Hi>acompanha</Hi> você.
-          </h2>
-          <p className="lx-p">
-            Assista às suas aulas de onde estiver. Acesse a Folyo pelo computador, tablet ou celular e continue
-            desenvolvendo suas habilidades no seu próprio ritmo.
-          </p>
-          <ul className="lx-badges">
-            <li>
-              <LpIcon name="Monitor" size={22} />
-              <span>
-                <small>No</small>Computador
-              </span>
-            </li>
-            <li>
-              <LpIcon name="Tablet" size={22} />
-              <span>
-                <small>No</small>Tablet
-              </span>
-            </li>
-            <li>
-              <LpIcon name="Smartphone" size={22} />
-              <span>
-                <small>No</small>Celular
-              </span>
-            </li>
-          </ul>
-          <p className="lx-fine">
-            Funciona direto no navegador, sem instalar nada. Seu progresso fica salvo na sua conta.
-          </p>
-        </div>
-        <div className="lx-dev-art lx-rv k" style={win(T.devOut)} aria-hidden="true">
-          <span className="lx-arch" />
-          <span className="lx-half" />
-          <span className="lx-pill-lime" />
-          <span className="lx-dot lx-dot-lilac" />
-          <Squig className="lx-dev-sq" />
-          <Squig className="lx-dev-sq2 lime" />
-          <Laptop className="lx-dev-lap">
-            <UiLesson course={FREE_COURSE} wide play={T.press} />
-          </Laptop>
-          <Tablet className="lx-dev-tab">
-            <UiCoursePage course={FREE_COURSE} />
-          </Tablet>
-          <Phone className="lx-dev-ph">
-            <UiLesson course={FREE_COURSE} />
-          </Phone>
-          <Orbit className="lx-dev-orbit" rx={196} ry={70} />
-          <span className="lx-chip lx-chip-sync">
-            <LpIcon name="RefreshCw" size={14} />
-            Continue de onde parou <b>04:12</b>
-          </span>
-          <Star className="lx-dev-st" size={36} />
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ---------------------------------------------------------------------------------------------
- * 4. Progresso: painel de exemplo
- * ------------------------------------------------------------------------------------------- */
-
-/** Gráfico de skills: bolhas que se fundem sobre um palco oval azul. */
-function SkillsChart() {
-  return (
-    <div className="lx-skills">
-      <svg viewBox="0 0 100 62" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <defs>
-          <radialGradient id="lx-oval" cx="50%" cy="50%" r="50%">
-            <stop offset="0" stopColor="#3B32E6" />
-            <stop offset=".62" stopColor="#2D24C8" />
-            <stop offset=".86" stopColor="#2D24C8" stopOpacity=".78" />
-            <stop offset="1" stopColor="#2D24C8" stopOpacity="0" />
-          </radialGradient>
-          <filter id="lx-goo">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="b" />
-            <feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9" result="g" />
-            <feComposite in="SourceGraphic" in2="g" operator="atop" />
-          </filter>
-          {SKILL_BUBBLES.map((s, i) => (
-            <radialGradient key={s.k} id={'lx-b' + i} cx="50%" cy="56%" r="58%">
-              <stop offset="0" stopColor={SKILL_TONES[s.k].core} />
-              <stop offset=".55" stopColor={SKILL_TONES[s.k].edge} stopOpacity=".96" />
-              <stop offset="1" stopColor={SKILL_TONES[s.k].edge} />
-            </radialGradient>
-          ))}
-        </defs>
-        <ellipse cx="50" cy="31" rx="50" ry="31" fill="url(#lx-oval)" />
-        <g filter="url(#lx-goo)">
-          {SKILL_BUBBLES.map((s, i) => (
-            <circle
-              key={s.k}
-              className="k"
-              style={win(bubbleWin(i))}
-              cx={s.x}
-              cy={s.y * 0.62}
-              r={s.r / 5.4}
-              fill={`url(#lx-b${i})`}
-            />
-          ))}
-        </g>
-      </svg>
-      {SKILL_BUBBLES.map((s, i) => (
-        <span
-          key={s.k}
-          className="lx-bl k"
-          style={{
-            ...win(bubbleWin(i)),
-            left: s.x + '%',
-            top: s.y + '%',
-            color: SKILL_TONES[s.k].ink,
-            fontSize: Math.max(10, s.r / 4.6) + 'px',
-          }}
-        >
-          <b {...count(bubbleWin(i), parseInt(s.v, 10), { suffix: '%' })}>{s.v}</b>
-          {s.r > 36 && <small>{s.k}</small>}
-        </span>
-      ))}
-    </div>
-  )
-}
-
-/** Barras em pílula (horas por dia). */
-function PillBars() {
-  const max = Math.max(...STUDY_DAYS.map(([, v]) => v), 1e-9)
-  return (
-    <div className="pbars pbars-lime">
-      {STUDY_DAYS.map(([day, v], i) => (
-        <div key={day} className={'pbar' + (i === 3 ? ' now' : '') + (v > 0 ? ' on' : '')}>
-          <span className="pbar-col">
-            <span
-              className="pbar-fill k"
-              style={{ ...win(cascade(0.49, 0.012, 0.05, i)), height: (v > 0 ? (v / max) * 100 : 0) + '%' }}
-            />
-          </span>
-          <small className="pbar-l">{day}</small>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-/** Curva suave que passa pelos pontos (mesma conta do protótipo). */
-function smoothPath(points: [number, number][]) {
-  if (points.length < 2) return ''
-  let d = `M ${points[0][0]} ${points[0][1]}`
-  for (let i = 0; i < points.length - 1; i++) {
-    const [x0, y0] = points[Math.max(0, i - 1)]
-    const [x1, y1] = points[i]
-    const [x2, y2] = points[i + 1]
-    const [x3, y3] = points[Math.min(points.length - 1, i + 2)]
-    d += ` C ${x1 + (x2 - x0) / 6} ${y1 + (y2 - y0) / 6}, ${x2 - (x3 - x1) / 6} ${y2 - (y3 - y1) / 6}, ${x2} ${y2}`
-  }
-  return d
-}
-
-/** Linha (aulas concluídas por semana). */
-function LineChart() {
-  const max = Math.max(1, ...LESSONS_PER_WEEK)
-  const points = LESSONS_PER_WEEK.map((v, i): [number, number] => [(i / (LESSONS_PER_WEEK.length - 1)) * 100, 92 - (v / max) * 78])
-  const d = smoothPath(points)
-  return (
-    <div className="lchart lchart-lime">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {[0, 1, 2].map((i) => (
-          <line key={i} x1="0" x2="100" y1={8 + i * 39} y2={8 + i * 39} className="lc-grid" />
-        ))}
-        <path d={d + ' L 100 100 L 0 100 Z'} className="lc-area k" style={win(T.line)} />
-        <path d={d} className="lc-line k" style={win(T.line)} pathLength={1} />
-      </svg>
-      {points.map(([x, y], i) => (
-        <span
-          key={i}
-          className="lc-dot on k"
-          style={{ ...win(cascade(T.line[0], (T.line[1] - T.line[0]) / points.length, 0.025, i)), left: x + '%', top: y + '%' }}
-        />
-      ))}
-    </div>
-  )
-}
-
-/** Anel de meta. */
-function GoalRing({
-  value,
-  max,
-  tone,
-  at,
-  children,
-}: {
-  value: number
-  max: number
-  tone: string
-  at: Win
-  children: ReactNode
-}) {
-  const size = 70
-  const stroke = 8
-  const r = (size - stroke) / 2
-  const c = 2 * Math.PI * r
-  const p = Math.min(1, value / max)
-  return (
-    <div className={'wring wring-' + tone} style={{ width: size, height: size }}>
-      <svg viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} className="wr-track" strokeWidth={stroke} />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          className="wr-fill k"
-          style={{ ...win(at), ...vars({ '--len': +(c * p).toFixed(2) }) }}
-          strokeWidth={stroke}
-          strokeDasharray={`${c * p} ${c}`}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        />
-      </svg>
-      <span className="wr-in">{children}</span>
-    </div>
-  )
-}
-
-/** Níveis do calendário de atividade de exemplo: sempre os mesmos (sorteio com semente fixa). */
-function heatLevels() {
-  let seed = 11
-  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  return Array.from({ length: 34 }, () =>
-    Array.from({ length: 7 }, () => {
-      const n = next()
-      return n < 0.35 ? 0 : n < 0.55 ? 1 : n < 0.75 ? 2 : n < 0.9 ? 3 : 4
-    }),
-  )
-}
-const HEAT = heatLevels()
-
-/** Calendário de atividade (34 semanas). */
-function HeatMap() {
-  return (
-    <div className="hmap">
-      <div className="hm-body">
-        <div className="hm-dow" aria-hidden="true">
-          <small>seg</small>
-          <small />
-          <small>qua</small>
-          <small />
-          <small>sex</small>
-          <small />
-          <small />
-        </div>
-        <div className="hm-grid" style={{ gridTemplateColumns: `repeat(${HEAT.length}, minmax(0, 1fr))` }}>
-          {HEAT.flatMap((week, w) =>
-            week.map((level, d) => (
-              <span
-                key={w + '-' + d}
-                className={'hm-c k l' + level}
-                style={{ ...win(cascade(0.73, 0.0032, 0.03, w + d * 0.4)), gridColumn: w + 1, gridRow: d + 1 }}
-              />
-            )),
-          )}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/** Metas de exemplo: [feito, meta, cor, texto]. */
-const GOALS = [
-  [3.6, 5, 'lime', '72%'],
-  [4, 10, 'lilac', '40%'],
-  [1, 2, 'magenta', '50%'],
-] as const
-
-/**
- * Painel de exemplo do "Meu progresso". Na cena do desktop ele é o fim da animação: cada cartão
- * entra na sua vez (janelas de T). O estado final é exatamente o painel parado.
- */
-function ProgressPanel() {
-  return (
-    <section id="experiencia" className="lx-sec lx-exp" aria-labelledby="lx-exp-t">
-      <div className="lx-wrap">
-        <div className="lx-center lx-rv k" style={win(T.title)}>
-          <Star className="lx-exp-s1" size={28} />
-          <Star className="lx-exp-s2 lime" size={30} />
-          <Squig className="lx-exp-q1 lime" />
-          <Squig className="lx-exp-q2" />
-          <h2 id="lx-exp-t" className="lx-h2">
-            Seu desenvolvimento em cada <Hi>detalhe</Hi>.
-          </h2>
-          <p className="lx-p">
-            Acompanhe sua evolução, descubra seus hábitos de aprendizagem e visualize tudo o que você está
-            conquistando ao longo do caminho.
-          </p>
-        </div>
-        <div
-          className="lx-bento lx-rv"
-          inert
-          role="img"
-          aria-label="Exemplo do painel Meu progresso: tempo de estudo, sequência, gráfico de skills, calendário de atividade, metas, aulas concluídas e certificados."
-        >
-          <div className="lx-b-skill k" style={win(T.skill)}>
-            <header>
-              <span className="lx-b-k">
-                <LpIcon name="Puzzle" size={14} />
-                Suas skills
-              </span>
-              <small>Gráfico de skills</small>
-            </header>
-            <SkillsChart />
-          </div>
-          <section className="wtile tone-blue lx-b-study k" style={win(T.study)}>
-            <div className="wd-in">
-              <header className="wd-head">
-                <h3>
-                  <LpIcon name="Clock" size={15} />
-                  Tempo de estudo
-                </h3>
-              </header>
-              <p className="wd-big">
-                <b {...count(T.studyNum, 4.5, { dec: 1 })}>4,5</b>
-                <small>h</small>
-                <em>esta semana</em>
-              </p>
-              <PillBars />
-            </div>
-          </section>
-          <section className="wtile tone-magenta lx-b-streak k" style={win(T.streak)}>
-            <div className="wd-in">
-              <header className="wd-head">
-                <h3 className="k" style={win(T.streakNum)}>
-                  <LpIcon name="Flame" size={15} />
-                  Sequência
-                </h3>
-              </header>
-              <p className="wd-big">
-                <b {...count(T.streakNum, 5, { from: 1, linear: true })}>5</b>
-                <small>dias seguidos</small>
-              </p>
-            </div>
-          </section>
-          <section className="wtile tone-lime lx-b-cert k" style={win(T.cert)}>
-            <div className="wd-in">
-              <header className="wd-head">
-                <h3>
-                  <LpIcon name="Award" size={15} />
-                  Certificados
-                </h3>
-              </header>
-              <p className="wd-big">
-                <b className="k" style={win(T.certNum)} {...count(T.certNum, 2, { linear: true })}>
-                  2
-                </b>
-                <small>conquistados</small>
-              </p>
-            </div>
-          </section>
-          <section className="wtile tone-card lx-b-heat k" style={win(T.heat)}>
-            <div className="wd-in">
-              <header className="wd-head">
-                <h3>
-                  <LpIcon name="CalendarDays" size={15} />
-                  Calendário de atividade
-                </h3>
-              </header>
-              <HeatMap />
-            </div>
-          </section>
-          <section className="wtile tone-card lx-b-goals k" style={win(T.goals)}>
-            <div className="wd-in">
-              <header className="wd-head">
-                <h3>
-                  <LpIcon name="Target" size={15} />
-                  Metas de estudo
-                </h3>
-              </header>
-              <div className="lx-rings">
-                {GOALS.map(([value, max, tone, label], i) => (
-                  <GoalRing key={tone} value={value} max={max} tone={tone} at={cascade(0.77, 0.02, 0.09, i)}>
-                    <b {...count(cascade(0.77, 0.02, 0.09, i), parseInt(label, 10), { suffix: '%' })}>{label}</b>
-                  </GoalRing>
-                ))}
-              </div>
-            </div>
-          </section>
-          <section className="wtile tone-ink lx-b-lessons k" style={win(T.lessons)}>
-            <div className="wd-in">
-              <header className="wd-head">
-                <h3>
-                  <LpIcon name="BookOpen" size={15} />
-                  Aulas concluídas
-                </h3>
-              </header>
-              <p className="wd-big">
-                <b {...count(T.lessonsNum, 23)}>23</b>
-                <small>no total</small>
-              </p>
-              <LineChart />
-            </div>
-          </section>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/** Selos e aviso abaixo do painel (fora do palco da cena: rolam normalmente). */
-function ProgressFoot() {
-  return (
-    <div className="lx-exp-foot">
-      <div className="lx-wrap">
-        <ul className="lx-feats lx-rv">
-          {PROGRESS_FEATURES.map((feature) => (
-            <li key={feature}>
-              <LpIcon name="Check" size={14} />
-              {feature}
-            </li>
-          ))}
-        </ul>
-        <p className="lx-fine lx-center-t">
-          Imagem ilustrativa do painel. No seu, os números vêm só do que você estuda, e você organiza os widgets do seu
-          jeito.
-        </p>
-      </div>
-    </div>
-  )
-}
-
-/**
- * Aparelhos + painel numa cena só. No desktop o palco fica preso enquanto a pessoa rola: o play do
- * notebook "abre" o painel e as conquistas vão aparecendo. Fora disso, são duas seções comuns.
- */
-function DevicesToProgress() {
-  return (
-    <>
-      <ProgressScene>
-        <div className="lx-stage">
-          <Devices />
-          <span className="lx-wave lx-wave-a lx-stage-only k" style={win(T.waveA)} aria-hidden="true" />
-          <span className="lx-wave lx-wave-b lx-stage-only k" style={win(T.waveB)} aria-hidden="true" />
-          <ProgressPanel />
-          <p className="lx-hint lx-stage-only k" style={win(T.hint)} aria-hidden="true">
-            <span className="lx-mouse" />
-            Role para dar play
-          </p>
-        </div>
-      </ProgressScene>
-      <ProgressFoot />
-    </>
-  )
-}
-
-/* ---------------------------------------------------------------------------------------------
- * 5. Sobre a Folyo: prática
- * ------------------------------------------------------------------------------------------- */
-
-function Practice() {
-  return (
-    <section id="sobre" className="lx-sec lx-prac" aria-labelledby="lx-prac-t">
-      <div className="lx-wrap lx-prac-grid">
-        <div className="lx-prac-text lx-rv">
-          <p className="lx-eyebrow">Sobre a Folyo</p>
-          <h2 id="lx-prac-t" className="lx-h2">
-            Conhecimento ganha valor quando você coloca em <Tag tone="lime">prática</Tag>.
-          </h2>
-          <p className="lx-p">
-            Na Folyo, aprender é só o começo. Desenvolva novas habilidades, explore diferentes áreas e transforme cada
-            aprendizado em algo que você realmente sabe fazer.
-          </p>
-          <div className="lx-wants" aria-label="Motivos diferentes para aprender">
-            {WANTS.map((want, i) => (
-              <span key={want} style={vars({ '--r': `${WANT_TILTS[i]}deg` })}>
-                {want}
-              </span>
-            ))}
-          </div>
-          <p className="lx-common">
-            Motivos diferentes, uma coisa em comum:{' '}
-            <b>ninguém quer só acesso à informação. Quer saber usar o que aprendeu.</b>
-          </p>
-          <p className="lx-p sm">
-            Por isso os cursos da Folyo ligam cada conteúdo à prática. Nos cursos com projeto, você entrega um trabalho
-            seu, em PDF ou link, e ele fica guardado no seu portfólio. Você sai com evidência do que aprendeu, não só
-            com um certificado.
-          </p>
-        </div>
-        <div className="lx-prac-art lx-rv" aria-label="Exemplos de caminhos: o que você aprende e o que pode criar">
-          <Burst className="lx-prac-burst" />
-          <span className="lx-arc lx-arc-c" />
-          <Star className="lx-prac-st" size={34} />
-          <ul className="lx-sheets">
-            {PATHS.map((path, i) => (
-              <li key={path.area} className={'lx-sheet lx-sheet-' + path.tone} style={vars({ '--i': i })}>
-                <span className="lx-sheet-top">
-                  <BrandMark size={22} />
-                  <small>Exemplo de caminho</small>
-                </span>
-                <span className="lx-sheet-k">Você aprende</span>
-                <b className="lx-sheet-a">{path.area}</b>
-                <span className="lx-sheet-k">e cria</span>
-                <span className="lx-sheet-m">{path.make}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="lx-fine">
-            Exemplos de possibilidades, não promessa de vaga ou resultado. Veja abaixo as áreas que já têm cursos.
-          </p>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ---------------------------------------------------------------------------------------------
- * 6. Áreas
- * ------------------------------------------------------------------------------------------- */
-
-/** Um curso no painel da área (capa, nível, carga, aulas e projeto). */
-function AreaCourse({ course }: { course: LandingCourse }) {
-  const meta = [course.level, course.hours ? course.hours + ' h' : null, plural(course.lessons.length, 'aula', 'aulas'), course.free ? 'Gratuito' : null]
-  return (
-    <li>
-      <span className="lx-ap-art">
-        <CourseArt course={course} />
-      </span>
-      <span className="lx-ap-t">
-        <b>{course.title}</b>
-        <small>{meta.filter(Boolean).join(' · ')}</small>
-        {course.project && (
-          <small className="lx-ap-p">
-            <LpIcon name="Paperclip" size={12} />
-            Projeto: {course.project}
-          </small>
-        )}
-      </span>
-    </li>
-  )
-}
-
-function Areas() {
-  // Primeiro as áreas com cursos, depois as que ainda estão a caminho.
-  const ordered = [...areasWithCourses, ...AREAS.filter((a) => !areasWithCourses.includes(a))]
-  const items: AreaItem[] = ordered.map(([id, name, icon]) => {
-    const courses = COURSES.filter((c) => c.cat === id)
+  const cursos = LANDING_AREAS.map((c, i) => {
+    const lista = LANDING_COURSES.filter((k) => k.area === c.id)
+    const real = lista.find((k) => k.disp) ?? lista[0]
     return {
-      id,
-      name,
-      icon: <LpIcon name={icon} size={18} />,
-      count: plural(courses.length, 'curso', 'cursos'),
-      courses: courses.map((course) => <AreaCourse key={course.id} course={course} />),
+      ...c,
+      cls: i === aberto ? 'cat open' : 'cat',
+      exp: i === aberto,
+      pid: 'curso-' + i,
+      bgImg: 'url(/img/ceu.jpg)',
+      semVidTxt: real ? 'Prévia de “' + real.nome + '” em breve' : 'Prévia em vídeo desta área em breve',
+      cursosArea: lista.map((k) => ({
+        ...k,
+        breve: !k.disp,
+        href: '/cursos/' + k.id,
+        // Quem vê a landing ainda não tem conta: "Ver curso" abre o cadastro.
+        ir: (e: MouseEvent) => {
+          e.preventDefault()
+          abrirCad(e)
+        },
+      })),
+      temCursos: lista.length > 0,
+      semCursos: lista.length === 0,
+      notaConta: 'Para ver o conteúdo completo de um curso, crie sua conta grátis.',
+      toggle: () => setAberto((a) => (a === i ? -1 : i)),
     }
   })
+  const faqsTodas = LANDING_FAQ.map(([q, a], i) => ({
+    q,
+    a,
+    cls: i === faq ? 'faq open' : 'faq',
+    exp: i === faq,
+    pid: 'faq-' + i,
+    toggle: () => setFaq((f) => (f === i ? -1 : i)),
+  }))
+  const meio = Math.ceil(faqsTodas.length / 2)
+  const faqsA = faqsTodas.slice(0, meio)
+  const faqsB = faqsTodas.slice(meio)
+
   return (
-    <section id="areas" className="lx-sec lx-areas" aria-labelledby="lx-areas-t">
-      <div className="lx-wrap">
-        <div className="lx-areas-head lx-rv">
-          <div>
-            <h2 id="lx-areas-t" className="lx-h2">
-              Um universo de <Hi>possibilidades</Hi> para aprender.
-            </h2>
-            <p className="lx-p">
-              Explore diferentes áreas do conhecimento, descubra novos interesses e desenvolva habilidades que fazem
-              sentido para seus objetivos.
-            </p>
-          </div>
-          <p className="lx-areas-sum">
-            <b>{plural(COURSES.length, 'curso publicado', 'cursos publicados')}</b> em{' '}
-            {plural(areasWithCourses.length, 'área', 'áreas')}. As outras áreas estão a caminho.
-          </p>
-        </div>
-        <AreaCaps areas={items} />
-      </div>
-    </section>
-  )
-}
+    <div className="fy fy-landing fy-pg">
+<div className="folyo-root" ref={root} style={{ overflowX: 'clip', position: 'relative' }}>
+<div className="topbar fd" style={{ '--d': '1.1s' }}>
+<nav className="wrap" aria-label="Principal" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', paddingTop: '22px', paddingBottom: '22px', position: 'relative', zIndex: '4' }}>
+<a href="#topo" aria-label="FOLYO, início" style={{ display: 'block', lineHeight: '0', padding: '4px 0' }}><FolyoLogo style={{ height: 'clamp(34px,3.2vw,44px)', width: 'auto', display: 'block' }} /></a>
+<div className="nl" style={{ display: 'flex', gap: '2px', padding: '5px', borderRadius: '999px', background: 'rgba(var(--vidro-rgb,255,255,255),.38)', border: '1px solid rgba(var(--linha-rgb,255,255,255),.6)', backdropFilter: 'blur(8px)' }}><span className="ind" aria-hidden="true"></span><a href="#como-funciona">Como funciona</a><a href="#cursos">O que aprender</a><a href="#portfolio-gratis" className="dest">Crie seu portfólio <b>grátis</b></a><a href="#sobre">A fundadora</a><a href="#faq">Dúvidas</a></div>
+<div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><ThemeToggle /><button type="button" className="ent" onClick={abrirLg} style={{ color: 'var(--ink,#131313)', fontWeight: '600', fontSize: '15px', padding: '14px 14px' }}>Entrar</button><button type="button" className="btn lime big nav-cta" onClick={abrirCad}><span className="lbl"><span>Criar conta grátis</span><span aria-hidden="true">Criar conta grátis</span></span><span className="ico"><span className="ar"><svg className="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style={{ strokeWidth: '2.2' }}><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></span></button></div>
+</nav>
+</div>
 
-/* ---------------------------------------------------------------------------------------------
- * 7. Curso gratuito
- * ------------------------------------------------------------------------------------------- */
+<header id="topo" className="frame hero" style={{ position: 'relative', overflow: 'hidden', background: 'var(--sup-2,#C3C8CE)', minHeight: 'max(660px,min(100dvh,900px))', display: 'flex', flexDirection: 'column', color: 'var(--ink,#131313)' }}>
+<div className="aper" aria-hidden="true" style={{ position: 'absolute', inset: '0', overflow: 'hidden' }}>
+<div className="bgl sky"></div>
+<div className="ceu-veu"></div>
+</div>
+<div className="wrap hc" style={{ flex: '1', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', paddingTop: 'calc(clamp(36px,9vh,110px) + 92px)', paddingBottom: '40px', position: 'relative', zIndex: '3' }}>
+<h1 className="f" aria-label="Chega de colecionar certificado. Aqui você cria." style={{ margin: '0', fontSize: 'clamp(42px,6.4vw,96px)', lineHeight: '.98', letterSpacing: '-.045em', fontWeight: '700', maxWidth: '12em', marginLeft: 'auto', marginRight: 'auto', textWrap: 'balance' }}><span className="w" aria-hidden="true"><span style={{ '--d': '0.75s' }}>Chega</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '0.84s' }}>de</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '0.93s' }}>colecionar</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '1.02s' }}>certificado.</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '1.11s' }}>Aqui</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '1.20s' }}>você</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '1.29s' }}><span className="acc">cria.</span></span></span></h1>
+<p className="fd" style={{ '--d': '1.35s', margin: '24px 0 0', fontSize: 'clamp(17px,1.45vw,20px)', lineHeight: '1.45', maxWidth: '40ch', color: 'var(--ink,#131313)', fontWeight: '500' }}>Aprenda em aulas curtas, pratique com projetos e monte, de graça, o seu próprio site de portfólio.</p>
+<ul className="hpil fd" style={{ '--d': '1.45s' }} aria-label="O que a Folyo oferece"><li><a href="#cursos"><i aria-hidden="true"><svg className="ic" width="18" height="18" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"></path></svg></i><span><b>Cursos práticos</b><small>Aulas curtas e objetivas</small></span></a></li><li><a href="#como-funciona"><i aria-hidden="true"><svg className="ic" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"></path></svg></i><span><b>Projetos guiados</b><small>Pratique enquanto aprende</small></span></a></li><li><a href="#portfolio-gratis"><i aria-hidden="true"><svg className="ic" width="18" height="18" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg></i><span><b>Portfólio grátis</b><small>Seu site, com link só seu</small></span></a></li></ul>
+<div className="fd" style={{ '--d': '1.5s', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '12px', marginTop: '26px' }}><button type="button" className="btn lime big mag" onClick={abrirCad}><span className="lbl"><span>Criar conta grátis</span><span aria-hidden="true">Criar conta grátis</span></span><span className="ico"><span className="ar"><svg className="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style={{ strokeWidth: '2.2' }}><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></span></button><a className="btn deep" href="#cursos" style={{ minHeight: '60px', padding: '0 26px' }}><span className="lbl"><span>Ver o que dá para aprender</span><span aria-hidden="true">Ver o que dá para aprender</span></span></a></div>
+</div>
+</header>
 
-function FreeCourse() {
-  const course = FREE_COURSE
-  const minutes = course.lessons.reduce((sum, [, min]) => sum + (min || 0), 0)
-  return (
-    <section id="curso-gratis" className="lx-sec lx-free" aria-labelledby="lx-free-t">
-      <div className="lx-wrap lx-free-grid">
-        <div className="lx-free-art lx-rv" aria-hidden="true">
-          <Burst className="lx-free-burst" />
-          <span className="lx-arc lx-arc-d" />
-          <span className="lx-arc lx-arc-e" />
-          <span className="lx-dot lx-dot-blue sm" />
-          <div className="lx-cover">
-            {/* Sem o glifo: o título do curso já fica escrito sobre a capa. */}
-            <CourseArt course={course} glyph={false} />
-            <span className="lx-cover-tag">Grátis</span>
-            <span className="lx-cover-t">{course.title}</span>
-          </div>
-          <Orbit className="lx-free-orbit" rx={190} ry={80} />
-          <Star className="lx-free-st" size={34} />
-          <Star className="lx-free-st2 lime" size={22} />
-          <span className="lx-shadow" />
-        </div>
-        <div className="lx-free-text lx-rv">
-          <p className="lx-eyebrow">
-            <LpIcon name="Sparkles" size={14} />
-            Curso gratuito
-          </p>
-          <h2 id="lx-free-t" className="lx-h2">
-            Comece hoje. O primeiro passo é <Tag>gratuito</Tag>.
-          </h2>
-          <p className="lx-p">
-            Conheça a Folyo com o curso <b>{course.title}</b>. Crie sua conta gratuitamente e comece a aprender.
-          </p>
-          {course.summary && <p className="lx-p sm">{course.summary}</p>}
-          <ul className="lx-free-facts">
-            <li>
-              <LpIcon name="Play" size={15} />
-              {plural(course.lessons.length, 'aula', 'aulas')}
-            </li>
-            {minutes > 0 && (
-              <li>
-                <LpIcon name="Clock" size={15} />
-                {formatMinutes(minutes)}
-              </li>
-            )}
-            <li>
-              <LpIcon name="Signal" size={15} />
-              {course.level}
-            </li>
-            {course.certificate && (
-              <li>
-                <LpIcon name="Award" size={15} />
-                Com certificado
-              </li>
-            )}
-          </ul>
-          <div className="lx-ctas">
-            <Link href={HREF.cursoGratis} className="lx-btn lx-btn-lime lx-btn-lg">
-              Acessar curso grátis
-              <LpIcon name="ArrowRight" size={18} />
-            </Link>
-          </div>
-          <p className="lx-note">
-            <LpIcon name="Check" size={15} />
-            Gratuitos: a conta e este curso. Não precisa comprar nada para começar.
-          </p>
-        </div>
-      </div>
-    </section>
-  )
-}
+<div style={{ padding: '0 12px' }}><section id="como-funciona" className="opn" style={{ position: 'relative', overflow: 'hidden', color: 'var(--ink,#131313)', padding: 'clamp(80px,10vw,150px) 0', borderRadius: 'clamp(24px,4vw,48px)' }}>
+<div className="cf-ceu" aria-hidden="true"></div>
+<div className="wrap" style={{ position: 'relative' }}>
+<div className="g2" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.35fr) minmax(0,1fr)', gap: '32px 56px', alignItems: 'end' }}>
+<div><p className="cf-kick">Chega de só assistir.</p><h2 className="f wipe" style={{ margin: '0', fontSize: 'clamp(44px,7vw,104px)', lineHeight: '.95', letterSpacing: '-.045em', fontWeight: '700', textWrap: 'balance', maxWidth: '12em' }}>Aprenda. Pratique. Conquiste.</h2></div>
+<p style={{ margin: '0 0 8px', fontSize: '18px', lineHeight: '1.5', maxWidth: '34ch', color: 'var(--ink,#131313)', fontWeight: '500' }}>Aulas curtas, prática de verdade e algo seu no fim: assim você sai sabendo fazer, e não só ter assistido.</p>
+</div>
+<div className="story st1 st2 st3 st4" style={{ position: 'relative', marginTop: '64px' }}>
+<div className="cf-palco">
 
-/* ---------------------------------------------------------------------------------------------
- * 8. Como funciona
- * ------------------------------------------------------------------------------------------- */
+<article className="m m1 cf-c" data-m="1">
+<header className="cf-h"><h3 className="cf-t">Aprenda</h3><span className="cf-n">01</span></header>
+<p className="cf-p">Aulas curtas e objetivas, para entender o essencial sem passar horas parado.</p>
+<div className="cf-tela">
+<div className="skyc" style={{ aspectRatio: '16/10', borderRadius: '14px', backgroundSize: 'cover', backgroundPosition: '50% 46%', position: 'relative', display: 'grid', placeItems: 'center' }}><span className="vic"><svg className="pl" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="#131313"></path></svg><svg className="dn ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style={{ color: 'var(--ink,#131313)', strokeWidth: '2.6' }}><path d="M5 12l5 5L20 7"></path></svg></span><span style={{ position: 'absolute', left: '12px', bottom: '12px', fontSize: '13px', fontWeight: '500', color: '#fff', background: 'rgba(var(--ink-rgb,19,19,19),.78)', padding: '5px 11px', borderRadius: '999px' }}>Aula · exemplo de aula</span></div>
+<div style={{ height: '5px', background: 'var(--sup-azul,#F0F2F5)', borderRadius: '5px', margin: '14px 4px 10px', overflow: 'hidden' }}><div className="vbar" style={{ height: '100%', background: '#085B94', borderRadius: '5px', '--ink': '#131313', '--ink-rgb': '19,19,19', '--azul': '#131313', '--roxo': '#131313', color: 'var(--ink)' }}></div></div>
+<div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: 'var(--ink,#131313)', padding: '0 4px 2px' }}><span>Curso de exemplo</span><span>Módulo 2</span></div>
+</div>
+</article>
 
-function HowItWorks() {
-  return (
-    <section id="como-funciona" className="lx-sec lx-how" aria-labelledby="lx-how-t">
-      <div className="lx-wrap lx-center lx-rv">
-        <Star className="lx-how-s1" size={28} />
-        <Star className="lx-how-s2 lime" size={26} />
-        <Squig className="lx-how-q1 lime" />
-        <Squig className="lx-how-q2" />
-        <h2 id="lx-how-t" className="lx-h2">
-          Como a Folyo <Hi>funciona</Hi>?
-        </h2>
-        <p className="lx-p">Um caminho simples, do primeiro interesse até aquilo que você constrói.</p>
-      </div>
-      <div className="lx-ribbon-wrap">
-        <svg className="lx-ribbon" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
-          <path
-            className="r-blue"
-            d="M0 270 C 260 250, 330 120, 560 130 L 1440 120 L 1440 30 C 1250 40, 1100 60, 880 60 L 560 60 C 300 60, 220 190, 0 200 Z"
-          />
-          <rect className="r-lime" x="560" y="74" width="290" height="44" />
-        </svg>
-        <ol className="lx-wrap lx-steps">
-          {HOW_STEPS.map(([icon, title, text], i) => (
-            <li key={title} className="lx-step lx-rv" style={vars({ '--d': `${i * 90}ms` })}>
-              <span className="lx-step-n">0{i + 1}</span>
-              <span className={'lx-step-ico ' + (i % 2 ? 'lime' : 'blue')}>
-                <LpIcon name={icon} size={18} />
-              </span>
-              <b>{title}</b>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <div className="lx-wrap lx-how-cta lx-rv">
-        <Link href={HREF.criarConta} className="lx-btn lx-btn-blue lx-btn-lg lx-glow">
-          Começar gratuitamente
-        </Link>
-      </div>
-    </section>
-  )
-}
+<article className="m m2 cf-c" data-m="2">
+<header className="cf-h"><h3 className="cf-t">Pratique</h3><span className="cf-n">02</span></header>
+<p className="cf-p">Faça um projeto enquanto aprende, com passos guiados.</p>
+<div className="cf-tela" style={{ padding: '18px 18px 16px' }}>
+<div style={{ fontSize: '13px', fontWeight: '600' }}>Projeto do módulo</div>
+<div className="f" style={{ fontSize: '24px', fontWeight: '700', letterSpacing: '-.03em', marginTop: '2px' }}>Seu primeiro projeto</div>
+<div style={{ display: 'grid', gap: '8px', margin: '14px 0 16px' }}><div className="bar" style={{ height: '8px', borderRadius: '4px', background: '#EDF0F3', width: '100%', '--ink': '#131313', '--ink-rgb': '19,19,19', '--azul': '#131313', '--roxo': '#131313', color: 'var(--ink)' }}></div><div className="bar" style={{ '--d': '.12s', height: '8px', borderRadius: '4px', background: '#EDF0F3', width: '84%', '--ink': '#131313', '--ink-rgb': '19,19,19', '--azul': '#131313', '--roxo': '#131313', color: 'var(--ink)' }}></div><div className="bar" style={{ '--d': '.24s', height: '8px', borderRadius: '4px', background: '#EDF0F3', width: '62%', '--ink': '#131313', '--ink-rgb': '19,19,19', '--azul': '#131313', '--roxo': '#131313', color: 'var(--ink)' }}></div></div>
+<div style={{ display: 'grid', gap: '10px', fontSize: '15px' }}>
+<div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><span className="ckc" style={{ '--d': '.2s' }}><svg className="ic" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style={{ strokeWidth: '3' }}><path className="tick" d="M5 12l5 5L20 7"></path></svg></span>Passo 1: entender o desafio</div>
+<div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><span className="ckc" style={{ '--d': '.45s' }}><svg className="ic" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style={{ strokeWidth: '3' }}><path className="tick" d="M5 12l5 5L20 7"></path></svg></span>Passo 2: fazer a sua versão</div>
+<div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><span className="ckc" style={{ '--d': '.7s' }}><svg className="ic" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style={{ strokeWidth: '3' }}><path className="tick" d="M5 12l5 5L20 7"></path></svg></span>Passo 3: revisar e enviar</div>
+</div>
+<div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '16px', padding: '10px 12px', borderRadius: '12px', background: 'var(--sup-azul,#F4F6F8)', fontSize: '14px' }}><svg className="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z M14 3v4h4"></path></svg><span style={{ flex: '1', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>projeto-exemplo.pdf</span><span className="chip" style={{ fontSize: '12px', fontWeight: '600', background: '#0A72B9', color: 'var(--ink)', padding: '3px 8px', borderRadius: '999px', '--ink': '#FFFFFF', '--ink-rgb': '255,255,255', '--azul': '#131313', '--roxo': '#131313' }}><span className="roll"><span>enviando…</span><span>anexado</span></span></span></div>
+</div>
+</article>
 
-/* ---------------------------------------------------------------------------------------------
- * 9. Perguntas frequentes
- * ------------------------------------------------------------------------------------------- */
+<article className="m m3 cf-c" data-m="3">
+<header className="cf-h"><h3 className="cf-t">Conquiste</h3><span className="cf-n">03</span></header>
+<p className="cf-p">Termine com algo que você sabe fazer e pode mostrar.</p>
+<div className="cf-tela" style={{ padding: '14px' }}>
+<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '2px 4px 12px' }}><span className="f" style={{ fontSize: '19px', fontWeight: '700', letterSpacing: '-.02em' }}>Seu portfólio</span><span style={{ fontSize: '13px' }}><span className="roll cnt"><span>3 projetos</span><span>4 projetos</span></span></span></div>
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: '8px' }}>
+<div className="nt" style={{ aspectRatio: '4/3', borderRadius: '12px', background: '#0A72B9', color: 'var(--ink)', padding: '10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', outline: '2px solid var(--ink,#131313)', outlineOffset: '-2px', '--ink': '#FFFFFF', '--ink-rgb': '255,255,255', '--azul': '#131313', '--roxo': '#131313' }}><span className="nb" style={{ alignSelf: 'flex-start', fontSize: '11px', fontWeight: '600', background: 'var(--smalt,#131313)', color: '#DCEFFF', padding: '2px 7px', borderRadius: '999px' }}>novo</span><span style={{ fontSize: '13px', fontWeight: '600', lineHeight: '1.2' }}>Meu primeiro projeto</span></div>
+<div className="skyc" style={{ aspectRatio: '4/3', borderRadius: '12px', backgroundSize: 'cover', backgroundPosition: '50% 62%', padding: '10px', display: 'flex', alignItems: 'flex-end', color: 'var(--ink,#131313)' }}><span style={{ fontSize: '13px', fontWeight: '600', lineHeight: '1.2', background: 'rgba(var(--vidro-rgb,255,255,255),.85)', padding: '2px 6px', borderRadius: '6px' }}>Campanha de exemplo</span></div>
+<div style={{ aspectRatio: '4/3', borderRadius: '12px', background: '#EDF0F3', color: 'var(--ink)', padding: '10px', display: 'flex', alignItems: 'flex-end', '--ink': '#131313', '--ink-rgb': '19,19,19', '--azul': '#131313', '--roxo': '#131313' }}><span style={{ fontSize: '13px', fontWeight: '600', lineHeight: '1.2' }}>Identidade visual</span></div>
+<div style={{ aspectRatio: '4/3', borderRadius: '12px', background: '#EDF0F3', color: 'var(--ink)', padding: '10px', display: 'flex', alignItems: 'flex-end', '--ink': '#131313', '--ink-rgb': '19,19,19', '--azul': '#131313', '--roxo': '#131313' }}><span style={{ fontSize: '13px', fontWeight: '600', lineHeight: '1.2' }}>Currículo</span></div>
+</div>
+</div>
+</article>
 
-function Faq() {
-  return (
-    <section id="duvidas" className="lx-sec lx-faq" aria-labelledby="lx-faq-t">
-      <div className="lx-wrap">
-        <div className="lx-center lx-rv">
-          <Star className="lx-faq-s1" size={30} />
-          <span className="lx-dot lx-dot-lilac lx-faq-d" />
-          <Squig className="lx-faq-q" />
-          <Star className="lx-faq-s2 lime" size={24} />
-          <h2 id="lx-faq-t" className="lx-h2">
-            Perguntas <Hi>frequentes</Hi>
-          </h2>
-          <p className="lx-p">Respostas diretas sobre conta, cursos, certificados e projetos.</p>
-        </div>
-        <FaqList items={FAQ} />
-      </div>
-    </section>
-  )
-}
+</div>
+</div>
+<p style={{ margin: '56px 0 0', fontSize: '13px', color: 'var(--ink,#131313)', fontWeight: '500' }}><span style={{ background: 'rgba(var(--vidro-rgb,255,255,255),.6)', padding: '5px 10px', borderRadius: '999px' }}>Telas ilustrativas. Os nomes de aulas e projetos são exemplos e não representam cursos já publicados.</span></p>
+</div>
+</section></div>
 
-/* ---------------------------------------------------------------------------------------------
- * 10. Chamada final
- * ------------------------------------------------------------------------------------------- */
+<section id="cursos" style={{ padding: 'clamp(64px,8vw,120px) 0' }}>
+<div className="wrap">
+<div className="g2" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.35fr) minmax(0,1fr)', gap: '32px 56px', alignItems: 'end' }}>
+<div><p className="kick" style={{ color: 'var(--roxo,#0A72B9)', marginBottom: '14px' }}>O que dá para aprender</p><h2 className="f wipe" style={{ margin: '0', fontSize: 'clamp(38px,5.4vw,80px)', lineHeight: '.98', letterSpacing: '-.045em', fontWeight: '700', textWrap: 'balance' }}>Temos algo para cada curiosidade. <span className="acc">O que você quer aprender hoje?</span></h2></div>
+<div><p style={{ margin: '0 0 8px', fontSize: '18px', lineHeight: '1.5', maxWidth: '34ch' }}>Dez áreas, cada uma com cursos curtos e um projeto no final. O que ainda não foi publicado aparece como “em breve”.</p><div className="preco"><span className="pselo" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M96.0,50.0L95.7,51.6L94.8,53.1L93.5,54.6L92.0,55.9L90.5,57.1L89.3,58.4L88.5,59.6L88.1,60.9L88.2,62.4L88.7,64.1L89.4,65.9L90.0,67.8L90.4,69.7L90.4,71.5L89.8,73.0L88.8,74.2L87.3,75.1L85.4,75.7L83.4,76.1L81.5,76.5L79.9,76.9L78.5,77.5L77.5,78.5L76.9,79.9L76.5,81.5L76.1,83.4L75.7,85.4L75.1,87.3L74.2,88.8L73.0,89.8L71.5,90.4L69.7,90.4L67.8,90.0L65.9,89.4L64.1,88.7L62.4,88.2L60.9,88.1L59.6,88.5L58.4,89.3L57.1,90.5L55.9,92.0L54.6,93.5L53.1,94.8L51.6,95.7L50.0,96.0L48.4,95.7L46.9,94.8L45.4,93.5L44.1,92.0L42.9,90.5L41.6,89.3L40.4,88.5L39.1,88.1L37.6,88.2L35.9,88.7L34.1,89.4L32.2,90.0L30.3,90.4L28.5,90.4L27.0,89.8L25.8,88.8L24.9,87.3L24.3,85.4L23.9,83.4L23.5,81.5L23.1,79.9L22.5,78.5L21.5,77.5L20.1,76.9L18.5,76.5L16.6,76.1L14.6,75.7L12.7,75.1L11.2,74.2L10.2,73.0L9.6,71.5L9.6,69.7L10.0,67.8L10.6,65.9L11.3,64.1L11.8,62.4L11.9,60.9L11.5,59.6L10.7,58.4L9.5,57.1L8.0,55.9L6.5,54.6L5.2,53.1L4.3,51.6L4.0,50.0L4.3,48.4L5.2,46.9L6.5,45.4L8.0,44.1L9.5,42.9L10.7,41.6L11.5,40.4L11.9,39.1L11.8,37.6L11.3,35.9L10.6,34.1L10.0,32.2L9.6,30.3L9.6,28.5L10.2,27.0L11.2,25.8L12.7,24.9L14.6,24.3L16.6,23.9L18.5,23.5L20.1,23.1L21.5,22.5L22.5,21.5L23.1,20.1L23.5,18.5L23.9,16.6L24.3,14.6L24.9,12.7L25.8,11.2L27.0,10.2L28.5,9.6L30.3,9.6L32.2,10.0L34.1,10.6L35.9,11.3L37.6,11.8L39.1,11.9L40.4,11.5L41.6,10.7L42.9,9.5L44.1,8.0L45.4,6.5L46.9,5.2L48.4,4.3L50.0,4.0L51.6,4.3L53.1,5.2L54.6,6.5L55.9,8.0L57.1,9.5L58.4,10.7L59.6,11.5L60.9,11.9L62.4,11.8L64.1,11.3L65.9,10.6L67.8,10.0L69.7,9.6L71.5,9.6L73.0,10.2L74.2,11.2L75.1,12.7L75.7,14.6L76.1,16.6L76.5,18.5L76.9,20.1L77.5,21.5L78.5,22.5L79.9,23.1L81.5,23.5L83.4,23.9L85.4,24.3L87.3,24.9L88.8,25.8L89.8,27.0L90.4,28.5L90.4,30.3L90.0,32.2L89.4,34.1L88.7,35.9L88.2,37.6L88.1,39.1L88.5,40.4L89.3,41.6L90.5,42.9L92.0,44.1L93.5,45.4L94.8,46.9L95.7,48.4L96.0,50.0Z" fill="#DCEFFF"></path></svg><b>R$</b></span><span><span className="ptx1">Conta grátis · <b>há curso gratuito</b></span><span className="ptx2">Nos cursos pagos, o preço aparece na página de cada um, antes da inscrição.</span></span></div></div>
+</div>
+<div style={{ marginTop: 'clamp(32px,4vw,52px)', borderTop: '1.5px solid var(--ink,#131313)' }}>
+{cursos.map((c, cI) => (<Fragment key={cI}>
+<div className={c.cls}>
+<button className="row" type="button" aria-expanded={c.exp} aria-controls={c.pid} onClick={c.toggle}><span style={{ flex: '1 1 auto', display: 'flex', alignItems: 'center', gap: '18px' }}><span className="f nm" style={{ fontSize: 'clamp(30px,4.4vw,60px)', fontWeight: '700', letterSpacing: '-.04em' }}><span className="nmr"><span>{c.n}</span><span aria-hidden="true" style={{ color: 'var(--azul,#0A72B9)' }}>{c.n}</span></span></span></span><span className="desc" style={{ flex: '0 1 26ch', textAlign: 'right', fontSize: '15px', lineHeight: '1.4' }}>{c.d}</span><span className="pm" aria-hidden="true"><i></i><i></i></span></button>
+<div className="pan" id={c.pid} role="region" aria-label={c.n}><div className="pin"><div>
+<div className="pvw">
 
-function FinalCall() {
-  const withProject = COURSES.find((c) => c.project)
-  return (
-    <section className="lx-sec lx-final-sec" aria-labelledby="lx-final-t">
-      <div className="lx-wrap">
-        <div className="lx-final">
-          <div className="lx-final-art" aria-hidden="true">
-            <Burst className="lx-final-burst" />
-            <div className="lx-fcard lx-fcard-back">
-              <span className="lx-fcard-top">
-                <BrandMark size={26} fill="#C9E23F" />
-                <small>Certificado</small>
-              </span>
-              <b>Folyo</b>
-              <small className="lx-fcard-f">Aprenda. Crie. Conquiste.</small>
-            </div>
-            <div className="lx-fcard lx-fcard-front">
-              <span className="lx-fcard-top">
-                <BrandMark size={26} fill="#2D24C8" />
-                <small>Projeto</small>
-              </span>
-              <small className="lx-fcard-k">Você cria</small>
-              <b>{withProject ? withProject.project : 'Seu primeiro projeto'}</b>
-              <small className="lx-fcard-f">PDF · Link · Portfólio</small>
-            </div>
-            <span className="lx-dot lx-dot-lime" />
-            <Star className="lx-final-st" size={30} />
-            <Squig className="lx-final-sq" />
-            <Orbit className="lx-final-orbit" rx={196} ry={86} />
-          </div>
-          <div className="lx-final-text">
-            <h2 id="lx-final-t" className="lx-h2">
-              O que você vai <span className="lx-lime">construir</span> com o que aprender?
-            </h2>
-            <p>
-              Seu próximo passo pode começar com uma nova habilidade, uma ideia ou um projeto. Descubra tudo o que você
-              pode desenvolver com a Folyo.
-            </p>
-            <div className="lx-ctas">
-              <Link href={HREF.criarConta} className="lx-btn lx-btn-blue lx-btn-lg lx-glow">
-                Começar gratuitamente
-              </Link>
-              <Link href={HREF.entrar} className="lx-textlink on-dark">
-                Já tenho conta
-                <LpIcon name="ArrowRight" size={18} />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
+{(<><div className="win skyc pv-vazio" style={{ backgroundSize: 'cover', backgroundPosition: c.pos2, backgroundImage: c.bgImg }}><span className="pv-l">{c.semVidTxt}</span></div></>)}
+</div>
+<div className="ptx"><p className="f ptx-l">{c.l}</p><p className="ptx-p">{c.p}</p>
+{c.temCursos && (<><ul className="lcs">{c.cursosArea.map((k, kI) => (<Fragment key={kI}><li><div><b>{k.nome}</b><span>{k.curta}</span></div><div className="lcs-d"><span className="lcs-p">{k.preco}</span>{k.disp && (<><a className="lcs-b" href={k.href} onClick={k.ir}>Ver curso<svg className="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></>)}{k.breve && (<><span className="lcs-e">Em breve</span></>)}</div></li></Fragment>))}</ul></>)}
+{c.semCursos && (<><p className="lcs-v">Os cursos desta área ainda estão sendo preparados. Quando forem publicados, aparecem aqui.</p></>)}
+<p className="lcs-n">{c.notaConta}</p>
+</div>
+</div></div></div>
+</div>
+</Fragment>))}
+</div>
+</div>
+</section>
 
-/* ---------------------------------------------------------------------------------------------
- * Rodapé
- * ------------------------------------------------------------------------------------------- */
 
-function Footer({ supportEmail }: { supportEmail: string }) {
-  return (
-    <footer className="lx-foot">
-      <div className="lx-wrap">
-        <div className="lx-foot-top">
-          <div className="lx-foot-brand">
-            <Wordmark height={30} tone="violet" />
-            <p>
-              Cursos, projetos práticos e acompanhamento do seu progresso para você aprender algo novo e colocar em
-              prática.
-            </p>
-            <p className="lx-foot-slogan">Aprenda. Crie. Conquiste.</p>
-          </div>
-          <nav className="lx-foot-cols" aria-label="Rodapé">
-            <div>
-              <p>Navegação</p>
-              {NAV_SECTIONS.map(([id, label]) => (
-                <SectionLink key={id} to={id}>
-                  {label}
-                </SectionLink>
-              ))}
-              <SectionLink to="duvidas">Perguntas frequentes</SectionLink>
-            </div>
-            <div>
-              <p>Áreas</p>
-              {AREAS.slice(0, 7).map(([id, name]) => (
-                <SectionLink key={id} to="areas">
-                  {name}
-                </SectionLink>
-              ))}
-            </div>
-            <div>
-              <p>Sua conta</p>
-              <Link href={HREF.criarConta}>Criar conta grátis</Link>
-              <Link href={HREF.entrar}>Entrar</Link>
-              <Link href={HREF.cursoGratis}>Curso gratuito</Link>
-            </div>
-            <div>
-              <p>Contato</p>
-              {supportEmail && (
-                <a href={'mailto:' + supportEmail}>
-                  <LpIcon name="Mail" size={15} />
-                  {supportEmail}
-                </a>
-              )}
-              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
-                <LpIcon name="Instagram" size={15} />
-                @use.folyo
-              </a>
-            </div>
-          </nav>
-        </div>
-        <div className="lx-foot-base">
-          <small>
-            © <FooterYear /> Folyo
-          </small>
-          <div className="lx-foot-social">
-            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram da Folyo">
-              <LpIcon name="Instagram" size={16} />
-            </a>
-          </div>
-          <div className="lx-foot-legal">
-            <Link href={HREF.privacidade}>Privacidade</Link>
-            <Link href={HREF.termos}>Termos de uso</Link>
-          </div>
-        </div>
-      </div>
-    </footer>
-  )
-}
+<section id="portfolio-gratis" className="pfg" aria-labelledby="pfg-t">
+<div className="pfg-w">
+<header className="pfg-h"><div><span className="pfg-selo"><b>Grátis</b>sem marca d’água · sem precisar comprar curso</span>
+<h2 id="pfg-t"><span>Seu portfólio.</span> <span>Seu estilo.</span> <span className="acc">Seu próprio link.</span></h2></div>
+<p className="pfg-lead">Crie uma conta <b>grátis</b>, adicione os projetos que você já fez e monte um site profissional de verdade, com endereço só seu para mandar para recrutadores, empresas e clientes. Não precisa saber programar nem comprar nenhum curso.</p></header>
+<ol className="pfg-pas" aria-label="Como criar o portfólio">
+<li><b>Adicione seus dados</b><small>Nome, resumo e contatos.</small></li>
+<li><b>Escolha um modelo</b><small>Do clássico ao experimental.</small></li>
+<li><b>Coloque seus projetos</b><small>Imagens, textos e habilidades.</small></li>
+<li><b>Personalize</b><small>Cores, fontes e seções do seu jeito.</small></li>
+<li><b>Publique e compartilhe</b><small>Receba o link: folyo.com/seu-nome</small></li>
+</ol>
+<div className="pfg-exh"><h3>Seis jeitos de ter a sua cara</h3><p>Exemplos ilustrativos, com pessoas e projetos fictícios.</p></div>
+<div className="pfg-gr">
+<figure className="sx"><div className="sx-bar" aria-hidden="true"><i></i><i></i><i></i><span>folyo.com/helena-prado</span></div><div className="sx-pg sx-cl" role="img" aria-label="Exemplo de portfólio clássico"><div className="t"><span>Início</span><b>Helena Prado</b><span>Projetos</span></div><div className="c"><div className="im"></div><div><em>Arquitetura e interiores</em><h4>Espaços com memória e cuidado.</h4><p>Projetos residenciais e reformas em Campinas.</p><u>Ver projetos</u></div></div></div><figcaption><b>Clássico</b>marrom, bege e off-white</figcaption></figure>
+<figure className="sx"><div className="sx-bar" aria-hidden="true"><i></i><i></i><i></i><span>folyo.com/lia-mendes</span></div><div className="sx-pg sx-mi" role="img" aria-label="Exemplo de portfólio minimalista"><div className="t"><span>Lia Mendes</span><span>projetos &nbsp; sobre &nbsp; contato</span></div><h4>Lia<i>Mendes</i></h4><ol><li>Casa no campo <span>2026</span></li><li>Livro de receitas <span>2025</span></li><li>Marca Atelier Sol <span>2025</span></li></ol></div><figcaption><b>Minimalista</b>muito branco e tipografia elegante</figcaption></figure>
+<figure className="sx"><div className="sx-bar" aria-hidden="true"><i></i><i></i><i></i><span>folyo.com/duda-lins</span></div><div className="sx-pg sx-cr" role="img" aria-label="Exemplo de portfólio criativo"><span className="b1"></span><span className="b2"></span><span className="b3"></span><h4>Duda<i>Lins</i></h4><span className="st">olha o meu<br />trabalho!</span><div className="tg"><span>design</span><span>ilustração</span><span>cor</span></div></div><figcaption><b>Criativo</b>colorido e cheio de personalidade</figcaption></figure>
+<figure className="sx"><div className="sx-bar" aria-hidden="true"><i></i><i></i><i></i><span>folyo.com/caio-nunes</span></div><div className="sx-pg sx-te" role="img" aria-label="Exemplo de portfólio tecnológico"><div className="t"><b>~/caio-nunes</b><span>projetos · skills · contato</span></div><h4>&gt; olá, eu sou<br /><span>Caio Nunes_</span></h4><p>dev web em formação · gosta de automatizar</p><div className="g"><div><b>01</b>app de tarefas</div><div><b>02</b>bot de estudo</div><div><b>03</b>site de bairro</div></div></div><figcaption><b>Tecnológico</b>escuro, com elementos digitais</figcaption></figure>
+<figure className="sx"><div className="sx-bar" aria-hidden="true"><i></i><i></i><i></i><span>folyo.com/tomas-ribeiro</span></div><div className="sx-pg sx-ed" role="img" aria-label="Exemplo de portfólio editorial"><div className="m"><span>Nº 04 · Outono</span><b>Tomás Ribeiro</b><span>Fotografia</span></div><div className="h"><h4>Luz de<br /><i>fim de tarde</i></h4></div><div className="f"><div><b>Serra</b>ensaio, 2026</div><div><b>Feira</b>reportagem, 2025</div><div><b>Retratos</b>série, 2025</div></div></div><figcaption><b>Editorial</b>imagens grandes, composição de revista</figcaption></figure>
+<figure className="sx"><div className="sx-bar" aria-hidden="true"><i></i><i></i><i></i><span>folyo.com/marina-duarte</span></div><div className="sx-pg sx-ex" role="img" aria-label="Exemplo de portfólio moderno e experimental"><div className="mq">PORTFÓLIO ✦ MARKETING ✦ MARINA ✦ PORTFÓLIO ✦ MARKETING ✦</div><span className="o"></span><h4>Mari<span>na</span></h4><span className="q">ver<br />campanhas</span><p className="n">Marketing e conteúdo. Campanhas que saem do papel.</p></div><figcaption><b>Moderno e experimental</b>formas, tipografia gigante e contraste</figcaption></figure>
+</div>
+<div className="pfg-ac"><button type="button" className="pfg-btn" onClick={abrirCad}>Criar meu portfólio grátis</button>{/* O exemplo completo de portfólio público entra junto com o portfólio (precisa de banco). */}<span className="pfg-lk pfg-breve" aria-disabled="true">Ver um portfólio completo <small>em breve</small></span></div>
+<p className="pfg-nota">Os cursos continuam sendo o coração da Folyo: o portfólio mostra o que você constrói com eles, mas funciona mesmo sem nenhum curso.</p>
+</div>
+</section>
+<section id="sobre" className="sobre" aria-labelledby="sb-tit">
+<div className="sb-luz" aria-hidden="true"></div>
+<div className="wrap sb-g">
+<div className="sb-col">
+<h2 className="sb-lab" id="sb-tit"><span aria-hidden="true"></span>Quem criou a Folyo</h2>
+<figure className="sb-fig"><span className="sb-anel" aria-hidden="true"></span><Image className="sb-img" src="/img/fundadora.jpg" alt="Giovanna Cavalcanti, fundadora da Folyo" width={1088} height={1445} sizes="(max-width: 900px) 70vw, 360px" /></figure>
+</div>
+<figure className="sb-fala">
+<div className="sb-hist">
+<p className="f lit sb-t1"><span className="wd">A</span> <span className="wd">Folyo</span> <span className="wd">nasceu</span> <span className="wd">de</span> <span className="wd">uma</span> <span className="wd">dificuldade</span> <span className="wd">que</span> <span className="wd">eu</span> <span className="wd">mesma</span> <span className="wd">vivi:</span> <span className="wd">eu</span> <span className="wd">queria</span> <span className="wd">aprender,</span> <span className="wd hl">praticar</span> <span className="wd">e</span> <span className="wd">ter</span> <span className="wd">projetos</span> <span className="wd">reais</span> <span className="wd">para</span> <span className="wd">mostrar.</span></p>
+<p className="sb-t2">Eu tinha vontade de desenvolver minhas habilidades e construir projetos que mostrassem o que eu sabia fazer, mas muitas vezes não sabia por onde começar. Entre assistir a aulas, juntar conhecimento e transformar isso em algo concreto para mostrar às pessoas, existia uma distância enorme.</p>
+<p className="sb-t2" style={{ marginTop: '12px' }}>Foi dessa inquietação que surgiu a Folyo. Não chego aqui com todas as respostas: estou construindo e aprendendo junto com você, e vou compartilhando por aqui o que descobrir, conselhos e experiências no caminho.</p>
 
-/**
- * A landing inteira. `supportEmail` vem das Configurações do painel (contato do rodapé);
- * `fontClass` liga a fonte dos títulos (Unbounded), carregada só nesta página.
- */
-export function Landing({ supportEmail, fontClass }: { supportEmail: string; fontClass: string }) {
-  return (
-    <LandingRoot className={fontClass}>
-      <LandingHeader />
-      <main id="lx-main" tabIndex={-1}>
-        <Hero />
-        <Band />
-        <DevicesToProgress />
-        <Practice />
-        <Areas />
-        <FreeCourse />
-        <HowItWorks />
-        <Faq />
-        <FinalCall />
-      </main>
-      <Footer supportEmail={supportEmail} />
-      <LandingSticky />
-    </LandingRoot>
+</div>
+<figcaption className="sb-ass"><b>Giovanna Cavalcanti</b><span>Fundadora da Folyo</span></figcaption>
+</figure>
+</div>
+</section>
+
+<section id="para-quem" className="pq" aria-labelledby="pq-t" style={{ padding: 'clamp(24px,4vw,56px) 0 0' }}><div className="wrap"><div className="pq-n"><h3 id="pq-t">O que a Folyo não é</h3><ul><li>Não é uma faculdade e não substitui a graduação.</li><li>Não promete estágio, emprego ou clientes.</li><li>Não transforma ninguém em profissional com um curso livre: a prática vem com o tempo.</li><li>Não usa autoridade que não tem: a credibilidade vem de quem ensina e da revisão técnica.</li><li>Não é um catálogo de qualquer assunto: cada curso precisa terminar em um projeto de verdade.</li></ul></div></div></section>
+<section id="faq" style={{ padding: 'clamp(56px,7vw,100px) 0 clamp(72px,9vw,130px)' }}>
+<div className="wrap">
+<div className="faqh" style={{ maxWidth: '640px', marginBottom: 'clamp(24px,3vw,40px)' }}>
+<h2 className="f wipe" style={{ margin: '0', fontSize: 'clamp(40px,5vw,72px)', lineHeight: '.95', letterSpacing: '-.045em', fontWeight: '700', textWrap: 'balance' }}>Perguntas frequentes</h2>
+<p style={{ margin: '16px 0 0', fontSize: '18px', lineHeight: '1.5', maxWidth: '36ch' }}>Tudo o que você precisa saber antes de começar.</p>
+</div>
+<div className="faqc">
+<div className="faqcol">
+{faqsA.map((q, qI) => (<Fragment key={qI}>
+<div className={q.cls}>
+<button className="fq" type="button" aria-expanded={q.exp} aria-controls={q.pid} onClick={q.toggle}><span>{q.q}</span><span className="pm" aria-hidden="true"><i></i><i></i></span></button>
+<div className="pan" id={q.pid} role="region" aria-label={q.q}><div className="pin"><p style={{ margin: '0', padding: '0 64px 22px 16px', fontSize: '16px', lineHeight: '1.6', maxWidth: '62ch' }}>{q.a}</p></div></div>
+</div>
+</Fragment>))}
+</div>
+<div className="faqcol">
+{faqsB.map((q, qI) => (<Fragment key={qI}>
+<div className={q.cls}>
+<button className="fq" type="button" aria-expanded={q.exp} aria-controls={q.pid} onClick={q.toggle}><span>{q.q}</span><span className="pm" aria-hidden="true"><i></i><i></i></span></button>
+<div className="pan" id={q.pid} role="region" aria-label={q.q}><div className="pin"><p style={{ margin: '0', padding: '0 64px 22px 16px', fontSize: '16px', lineHeight: '1.6', maxWidth: '62ch' }}>{q.a}</p></div></div>
+</div>
+</Fragment>))}
+</div>
+</div>
+</div>
+</section>
+
+<section className="frame cta" style={{ position: 'relative', overflow: 'hidden', background: 'var(--sup-2,#C3C8CE)', minHeight: 'clamp(640px,90vh,840px)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', color: 'var(--ink,#131313)', textAlign: 'center' }}>
+<div className="ctab sky2" aria-hidden="true"></div>
+<div className="wrap" style={{ position: 'relative', zIndex: '2', paddingTop: 'clamp(80px,12vh,130px)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+<p className="kick" style={{ marginBottom: '16px' }}>Menos teoria acumulada. Mais coisas que você sabe fazer.</p>
+<h2 className="f" aria-label="Escolha o que quer aprender. A gente guia você na prática." style={{ margin: '0', fontSize: 'clamp(40px,6.2vw,92px)', lineHeight: '.98', letterSpacing: '-.045em', fontWeight: '700', maxWidth: '11em', textWrap: 'balance' }}><span className="w" aria-hidden="true"><span style={{ '--d': '0.00s' }}>Escolha</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '0.09s' }}>o</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '0.18s' }}>que</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '0.27s' }}>quer</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '0.36s' }}>aprender.</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '0.45s' }}>A</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '0.54s' }}>gente</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '0.63s' }}><span className="acc">guia</span></span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '0.72s' }}>você</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '0.81s' }}>na</span></span> <span className="w" aria-hidden="true"><span style={{ '--d': '0.90s' }}>prática.</span></span></h2>
+<p style={{ margin: '24px 0 0', fontSize: 'clamp(17px,1.4vw,20px)', lineHeight: '1.45', maxWidth: '38ch', fontWeight: '500' }}>Escolha uma área, aprenda com aulas curtas e coloque em prática com projetos que viram portfólio. Criar a conta e o portfólio é grátis.</p>
+<div style={{ marginTop: '32px' }}><button type="button" className="btn lime big mag" onClick={abrirCad}><span className="lbl"><span>Criar conta grátis</span><span aria-hidden="true">Criar conta grátis</span></span><span className="ico"><span className="ar"><svg className="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style={{ strokeWidth: '2.2' }}><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></span></button></div>
+<p style={{ margin: '14px 0 0', fontSize: '14px', fontWeight: '500', opacity: '.85' }}>Você escolhe os cursos depois, com o preço à vista na página de cada um.</p>
+</div>
+</section>
+
+<footer style={{ background: 'var(--papel,#FAFAFA)', color: 'var(--ink,#131313)', padding: '56px 0 28px' }}>
+<div className="wrap">
+<div className="g3" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)', gap: '36px' }}>
+<div><a href="#topo" data-logo-prancheta="" aria-label="FOLYO, voltar ao topo" style={{ display: 'inline-block', lineHeight: '0' }}><FolyoLogo height={56} style={{ height: '56px', width: 'auto', display: 'block' }} /></a><p style={{ margin: '14px 0 0', fontSize: '16px', lineHeight: '1.5' }}>Aprenda, crie, conquiste.<br />Aprender fazendo, na prática.</p></div>
+<div><p style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: '600', color: 'var(--azul,#0A72B9)' }}>Navegação</p><div style={{ display: 'grid', gap: '4px', fontSize: '15px' }}><a href="#cursos" style={{ textDecoration: 'none', padding: '4px 0' }}>O que aprender</a><a href="#para-quem" style={{ textDecoration: 'none', padding: '4px 0' }}>Por onde começar</a><a href="#como-funciona" style={{ textDecoration: 'none', padding: '4px 0' }}>Como funciona</a><a href="#sobre" style={{ textDecoration: 'none', padding: '4px 0' }}>A fundadora</a><a href="#faq" style={{ textDecoration: 'none', padding: '4px 0' }}>Perguntas frequentes</a></div></div>
+<div><p style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: '600', color: 'var(--azul,#0A72B9)' }}>Redes</p><div style={{ display: 'grid', gap: '4px', fontSize: '15px' }}><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', padding: '4px 0' }}>Instagram · @use.folyo</a><a href="https://www.usefolyo.com" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', padding: '4px 0' }}>usefolyo.com</a></div></div>
+</div>
+<div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '10px', marginTop: '56px', paddingTop: '22px', borderTop: '1px solid rgba(var(--ink-rgb,19,19,19),.15)', fontSize: '13px' }}><span>© 2026 FOLYO. Todos os direitos reservados.</span><span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}><a href="/quem-esta-por-tras" className="ft-q" style={{ textDecoration: 'underline', textUnderlineOffset: '3px', minHeight: '44px', display: 'inline-flex', alignItems: 'center' }}>Quem está por trás disso?</a></span></div>
+</div>
+</footer>
+{dialog?.kind === 'cadastro' && <SignUpDialog origin={dialog} onClose={fechar} />}
+{dialog?.kind === 'entrar' && (
+  <SignInDialog origin={dialog} onClose={fechar} onSignUp={(e?: MouseEvent) => setDialog({ kind: 'cadastro', ...originOf(e) })} />
+)}
+</div>
+    </div>
   )
 }

@@ -268,6 +268,8 @@ export type UserState = {
   publicSlug: string
   /** id da aula -> data em que foi concluída (AAAA-MM-DD). */
   completed: Record<string, string>
+  /** id da aula -> momento exato da conclusão (ISO). Usado nos horários de estudo (manhã, tarde ou noite). */
+  completedTime?: Record<string, string>
   /** id do curso -> id da última aula aberta. */
   lastLesson: Record<string, string>
   /** id do curso -> true ou data em que começou. */

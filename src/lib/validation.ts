@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { birthDateInRange, GENDER_IDS, MAX_AGE, MIN_AGE, parseBirthDate } from '@/lib/personal-data'
 import { normalizeAccountPhone } from '@/lib/phone'
-import { AREA_IDS, STAGE_IDS, TRAIL_ID_PATTERN, WANT_IDS } from '@/lib/trails'
+import { AREA_IDS, MAX_INTERESTS, MAX_WANTS, STAGE_IDS, TRAIL_ID_PATTERN, WANT_IDS } from '@/lib/trails'
 
 /**
  * Regras de validação dos dados que entram no site (URLs e formulários).
@@ -203,8 +203,8 @@ const idSchema = z.string().regex(/^[a-z0-9-]{1,40}$/)
 /** Respostas do primeiro acesso: só ids das listas de src/lib/trails.ts. */
 export const onboardingSchema = z.object({
   stage: z.enum(STAGE_IDS as [string, ...string[]]),
-  areas: z.array(z.enum(AREA_IDS as [string, ...string[]])).max(AREA_IDS.length),
-  wants: z.array(z.enum(WANT_IDS as [string, ...string[]])).max(WANT_IDS.length),
+  areas: z.array(z.enum(AREA_IDS as [string, ...string[]])).max(MAX_INTERESTS),
+  wants: z.array(z.enum(WANT_IDS as [string, ...string[]])).max(MAX_WANTS),
 })
 
 /** Objetivos de carreira. Só os campos que mudaram (pelo menos um). */
@@ -216,7 +216,7 @@ export const goalsPatchSchema = z
     secondary: z.array(z.string().regex(TRAIL_ID_PATTERN)).max(2),
     text: z.string().max(GOAL_TEXT_MAX),
     skills: z.array(z.string().trim().min(1).max(60)).max(40),
-    wants: z.array(z.enum(WANT_IDS as [string, ...string[]])).max(WANT_IDS.length),
+    wants: z.array(z.enum(WANT_IDS as [string, ...string[]])).max(MAX_WANTS),
   })
   .partial()
   .refine((v) => Object.values(v).some((x) => x !== undefined))
